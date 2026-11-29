@@ -1,7 +1,7 @@
 // Service worker : l'appli s'ouvre même hors connexion avec la dernière prévision téléchargée.
 // Page et données : réseau d'abord (pour avoir la prévision la plus récente), cache sinon.
-var CACHE = "meteo-v9";
-var SHELL = ["./", "index.html", "coast.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+var CACHE = "meteo-v10";
+var SHELL = ["./", "index.html", "coast.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "lib/leaflet.js", "lib/leaflet.css"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

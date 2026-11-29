@@ -8,9 +8,9 @@
 - Variables : t2m, t850, u10, v10, msl, pr (mm/h), cloud (%, ECMWF `tcc`, GFS `TCDC entire atmosphere`). Vent affiché en m/s. Symboles météo (soleil/nuages/pluie/neige) et jour par jour calculés dans la page (`sym`, `days`, `sunUp`).
 - `build_data.py` écrit aussi `site/world.json` (monde, 2,5°, pas 6 h puis 12 h, octets u8 : valeur = off + octet/sc), chargé seulement en mode « Monde ».
 - `verify.py` (+ `.github/workflows/verify.yml`, chaque lundi) : un an de prévisions archivées (Open-Meteo Previous Runs) contre la station Météo-France de Vatry -> `VERIF.md` + `site/correction.json` (biais modèle/J/saison/créneau 3 h, mélange, termes lunaires testés hors échantillon). La page corrige t2m et vent à moins de 60 km de la station.
-- Radar « Pluie dans les 45 min » (`rvLoad`, `rvDraw` dans index.html) : tuiles RainViewer (zoom 7, 3×3, palette Universal Blue décodée en dBZ puis mm/h). RainViewer ne donne plus de prévision : déplacement mesuré entre l'image -30 min et la dernière, prolongé à +15/+30/+45 min.
+- Radar « Pluie dans les 45 min » (`rvLoad`, `rvDraw` dans index.html) : tuiles RainViewer (zoom 7, 3×3, palette Universal Blue décodée en dBZ puis mm/h). RainViewer ne donne plus de prévision : déplacement mesuré entre l'image -30 min et la dernière, prolongé à +15/+30/+45 min. Carte radar Leaflet (`rmInit`, `rmLayers`) : fond Esri Canvas gris + couche de noms au-dessus de la pluie (CARTO exige une clé), une couche par image passée, la prévision = dernière image décalée en CSS (`rmShift`). Zoom entier (zoom fractionnaire = lignes entre tuiles).
 - `coast.py`, `icons.py` : à relancer seulement si on change la zone ou l'icône (résultats versionnés).
-- `site/` : `index.html` (tout le JS, sans bibliothèque), `sw.js` (hors connexion, réseau d'abord), `manifest.webmanifest`.
+- `site/` : `index.html` (tout le JS ; seule bibliothèque : Leaflet 1.9.4 embarqué dans `site/lib/` pour la carte radar), `sw.js` (hors connexion, réseau d'abord), `manifest.webmanifest`.
 - `.github/workflows/update.yml` : 08:40, 20:40 et 02:20 UTC, régénère et publie sur GitHub Pages.
 
 ## Pièges
