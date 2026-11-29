@@ -71,6 +71,12 @@ h2{font-size:15px;font-weight:600;margin:0 0 6px}
 .hr small{color:var(--tx2);font-size:11.5px}
 .hr .r,.hr .w{text-align:right;white-space:nowrap}
 .hrs .cap{font-size:11.5px;color:var(--tx2);padding:4px 0 2px}
+canvas#radar{display:block;width:100%;height:auto;border-radius:8px}
+.rvsum{margin:2px 0 6px;font-size:15px}.rvsum small{display:block;color:var(--tx2);font-size:12.5px;margin-top:2px}
+.rvbars{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:46px;align-items:end}
+.rvbars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.rvbars i{display:block;border-radius:3px 3px 0 0;min-height:2px}
+.rvbars span{font-size:10.5px;color:var(--tx2);text-align:left;height:13px;line-height:13px}
 .sym{font-size:13px;color:var(--tx2);display:block;margin-top:2px}
 #reload{border:1px solid var(--bd);background:var(--chip);color:var(--tx);border-radius:9px;min-height:36px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer}
 </style>
@@ -80,6 +86,20 @@ h2{font-size:15px;font-weight:600;margin:0 0 6px}
 <header><h1>Météo perso</h1><button id="reload" aria-label="Recharger la prévision">↻ Actualiser</button></header>
 <p class="sub" id="sub">Chargement de la dernière prévision…</p>
 <p id="err">Impossible de charger les données.</p>
+
+<div class="card" id="rvcard">
+  <h2>🌧️ Pluie dans les 45 min</h2>
+  <p id="rvsum" class="rvsum">Chargement du radar…</p>
+  <div class="rvbars" id="rvbars"></div>
+  <div style="position:relative;margin-top:8px"><canvas id="radar" aria-label="Radar de pluie" role="img"></canvas></div>
+  <div class="time">
+    <button id="rvprev" aria-label="Image précédente">‹</button>
+    <button id="rvplay" aria-label="Lecture">▶</button>
+    <button id="rvnext" aria-label="Image suivante">›</button>
+    <span id="rvt" style="font-weight:600;font-size:14px"></span>
+  </div>
+  <p class="note" style="margin:6px 0 0">Radar des 30 dernières minutes, puis prévision à +15, +30 et +45 min (cadre rouge) en prolongeant le déplacement des pluies. Fiable surtout jusqu'à 30 min ; les averses qui naissent sur place ne sont pas prévues. Point rouge : point choisi.</p>
+</div>
 
 <div class="card">
   <div class="row" style="justify-content:space-between">
@@ -116,10 +136,10 @@ h2{font-size:15px;font-weight:600;margin:0 0 6px}
   <h2 style="margin-top:10px">Jour par jour <small class="note" style="font-weight:400">· moyenne ECMWF et GFS · touche un jour pour le détail toutes les 3 h</small></h2>
   <div class="days" id="days"></div>
   <canvas id="chart"></canvas>
-  <p class="note" style="margin:6px 0 0">Évolution sur 10 jours au point choisi, avec les deux modèles. Trait vertical : échéance affichée.</p>
+  <p class="note" style="margin:6px 0 0">Évolution sur 15 jours au point choisi, avec les deux modèles. Trait vertical : échéance affichée.</p>
 </div>
 
-<p class="note">Mise à jour automatique deux fois par jour. Europe : grille de 0,5° (35 à 55 km) ; près de Châlons-Vatry, température et vent corrigés avec un an de mesures (voir VERIF.md). Monde (test) : grille de 2,5°. Lune : phase affichée ; son effet sur la prévision est testé chaque semaine et n'est appliqué que s'il améliore les résultats. Pluie : intensité moyenne sur la période (mm/h). Pas de 3 h jusqu'à +144 h, puis de 6 h. Heures de France. Données : ECMWF open data (CC BY 4.0), NOAA GFS.</p>
+<p class="note">Mise à jour automatique deux fois par jour. Europe : grille de 0,5° (35 à 55 km) ; près de Châlons-Vatry, température et vent corrigés avec un an de mesures (voir VERIF.md). Monde (test) : grille de 2,5°. Lune : phase affichée ; son effet sur la prévision est testé chaque semaine et n'est appliqué que s'il améliore les résultats. Pluie : intensité moyenne sur la période (mm/h). Pas de 3 h jusqu'à +144 h, de 6 h jusqu'à +240 h, puis de 12 h jusqu'à 15 jours (au-delà de 10 jours, tendance seulement). Heures de France. Données : ECMWF open data (CC BY 4.0), NOAA GFS.</p>
 </main>
 <script>
 "use strict";
@@ -590,6 +610,129 @@ function drawChart(){
   var xm=X(STEPS[state.s]);c.strokeStyle=cssVar("--tx");c.lineWidth=1.5;c.beginPath();c.moveTo(xm,T);c.lineTo(xm,T+ph);c.stroke();
 }
 
+// --- Radar (RainViewer) : 30 dernières minutes + prévision à 45 min par déplacement de la pluie -----------
+// RainViewer ne fournit plus de prévision : on mesure le déplacement des pluies entre l'image d'il y a 30 min
+// et la dernière, puis on prolonge ce déplacement (méthode classique de « nowcasting » par advection).
+var RV={z:7,frames:[],fc:[],idx:0,timer:null,v:[0,0],ox:0,oy:0,cx:0,cy:0,busy:false,key:"",t:0};
+var RVS=768,RVC=512;  // zone chargée (3×3 tuiles de 256 px, ~0,8 km/px au zoom 7) et zone affichée
+var UB=("63615914 66635a19 69665c1e 6c685d24 6f6b5f29 726e612e 75706234 78736439 7c75653e 7f786744 827b6949 857d6a4e 88806c54 8b826d59 8e856f5e "+
+ "92887164 9e93756e aa9e7978 b6a97e82 c2b4828c cec08796 d2c48ba0 d6c88faa dacc93b4 ded097be 88ddeeff 6cd1ebff 51c5e8ff 36bae5ff 1baee2ff "+
+ "00a3e0ff 009ad5ff 0091caff 0088bfff 007fb4ff 0077aaff 0070a3ff 00699cff 006295ff 005b8eff 005588ff 005180ff 004e78ff 004a70ff 004768ff "+
+ "ffee00ff ffe000ff ffd200ff ffc500ff ffb700ff ffaa00ff ff9f00ff ff9500ff ff8b00ff ff8100ff ff4400ff f23600ff e62800ff d91b00ff cd0d00ff "+
+ "c10000ff a80000ff 8f0000ff 760000ff 5d0000ff ffaaffff ff9fffff ff95ffff ff8bffff ff81ffff ff77ffff ff6cffff ff62ffff ff58ffff ff4effff ffffffff").split(" ")
+ .map(function(h,i){return{dbz:i-10,c:[0,2,4,6].map(function(k){return parseInt(h.substr(k,2),16);})};});  // palette « Universal Blue », -10 à 65 dBZ
+var UBC={};
+function dbzRate(r,g,b,a){  // couleur d'une tuile -> pluie en mm/h (Marshall-Palmer Z = 200 R^1,6)
+  if(a<8)return 0;
+  var k=(r<<16|g<<8|b)*256+a,d=UBC[k];
+  if(d===undefined){
+    var best=1e9;d=-99;
+    for(var i=0;i<UB.length;i++){var c=UB[i].c,e=(c[0]-r)*(c[0]-r)+(c[1]-g)*(c[1]-g)+(c[2]-b)*(c[2]-b)+(c[3]-a)*(c[3]-a)*4;if(e<best){best=e;d=UB[i].dbz;}}
+    UBC[k]=d;
+  }
+  return d<10?0:Math.pow(Math.pow(10,d/10)/200,1/1.6);
+}
+function merc(lat,lon){  // degrés -> pixels monde au zoom RV.z
+  var n=256*Math.pow(2,RV.z),s=Math.sin(lat*Math.PI/180);
+  return[(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n];
+}
+function rvImg(url){return new Promise(function(ok){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=url;});}
+function rvFrame(host,path){  // 3×3 tuiles -> tableau de pluie RVS×RVS
+  var c=document.createElement("canvas");c.width=c.height=RVS;var g=c.getContext("2d"),jobs=[];
+  for(var j=0;j<3;j++)for(var i=0;i<3;i++)(function(i,j){
+    jobs.push(rvImg(host+path+"/256/"+RV.z+"/"+(RV.tx+i-1)+"/"+(RV.ty+j-1)+"/2/0_0.png").then(function(im){if(im)g.drawImage(im,i*256,j*256);}));
+  })(i,j);
+  return Promise.all(jobs).then(function(){
+    var d=g.getImageData(0,0,RVS,RVS).data,R=new Float32Array(RVS*RVS);
+    for(var p=0,q=0;q<R.length;q++,p+=4)R[q]=dbzRate(d[p],d[p+1],d[p+2],d[p+3]);
+    return R;
+  });
+}
+function coarse(R,f){var n=RVS/f,o=new Float32Array(n*n);for(var y=0;y<RVS;y++)for(var x=0;x<RVS;x++)o[(y/f|0)*n+(x/f|0)]+=Math.min(R[y*RVS+x],10);return o;}
+function bestShift(A,B,n,cx,cy,r){  // décalage (dx,dy) qui superpose le mieux A décalé sur B
+  var best=1e18,bx=cx,by=cy;
+  for(var dy=cy-r;dy<=cy+r;dy++)for(var dx=cx-r;dx<=cx+r;dx++){
+    var s=0,m=0;
+    for(var y=Math.max(0,dy);y<Math.min(n,n+dy);y++){var ya=(y-dy)*n,yb=y*n;
+      for(var x=Math.max(0,dx);x<Math.min(n,n+dx);x++){var a=A[ya+x-dx],b=B[yb+x];if(a>0||b>0){s+=Math.abs(a-b);m++;}}}
+    if(m>n*n*0.002&&s/m<best){best=s/m;bx=dx;by=dy;}
+  }
+  return[bx,by];
+}
+function motion(A,B){  // déplacement en pixels pleins sur 30 min, recherche grossière puis fine
+  var c8=coarse(A,8),d8=coarse(B,8),wet=0;for(var i=0;i<d8.length;i++)if(d8[i]>2)wet++;
+  if(wet<30)return[0,0];
+  var s=bestShift(c8,d8,RVS/8,0,0,12),c2=coarse(A,2),d2=coarse(B,2),f=bestShift(c2,d2,RVS/2,s[0]*4,s[1]*4,5);
+  return[f[0]*2,f[1]*2];
+}
+function shifted(R,sx,sy){var o=new Float32Array(RVS*RVS),ix=Math.round(sx),iy=Math.round(sy);
+  for(var y=0;y<RVS;y++){var y0=y-iy;if(y0<0||y0>=RVS)continue;for(var x=0;x<RVS;x++){var x0=x-ix;if(x0>=0&&x0<RVS)o[y*RVS+x]=R[y0*RVS+x0];}}return o;}
+function rvLoad(force){
+  var pt=state.pt,key=pt.lat.toFixed(2)+","+pt.lon.toFixed(2);
+  if(RV.busy||(!force&&key===RV.key&&Date.now()-RV.t<9*60000))return;
+  RV.busy=true;document.getElementById("rvsum").textContent="Chargement du radar…";
+  var w=merc(pt.lat,pt.lon);RV.tx=Math.floor(w[0]/256);RV.ty=Math.floor(w[1]/256);
+  RV.ox=(RV.tx-1)*256;RV.oy=(RV.ty-1)*256;RV.cx=w[0]-RV.ox;RV.cy=w[1]-RV.oy;
+  fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(j){
+    var past=j.radar.past.slice(-4);
+    return Promise.all(past.map(function(f){return rvFrame(j.host,f.path);})).then(function(Rs){
+      RV.frames=past.map(function(f,i){return{t:f.time*1000,R:Rs[i],fc:false};});
+      var last=RV.frames[RV.frames.length-1],dt=(last.t-RV.frames[0].t)/60000||30;
+      var m=motion(RV.frames[0].R,last.R);RV.v=[m[0]*30/dt,m[1]*30/dt];  // px par 30 min
+      [15,30,45].forEach(function(k){RV.frames.push({t:last.t+k*60000,R:shifted(last.R,RV.v[0]*k/30,RV.v[1]*k/30),fc:true});});
+      RV.idx=RV.frames.length-4;RV.key=key;RV.t=Date.now();RV.busy=false;rvDraw();rvSummary();
+    });
+  }).catch(function(){RV.busy=false;document.getElementById("rvsum").textContent="Radar indisponible (hors connexion ?).";});
+}
+function rvAt(R,x,y){var s=0,n=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var xx=Math.round(x)+dx,yy=Math.round(y)+dy;if(xx>=0&&yy>=0&&xx<RVS&&yy<RVS){s+=R[yy*RVS+xx];n++;}}return n?s/n:0;}
+function rvWord(r){return r<1?"faible":r<4?"modérée":"forte";}
+function rvSummary(){
+  var last=RV.frames[3],ser=[],i,t;
+  for(t=0;t<=45;t+=5)ser.push(rvAt(last.R,RV.cx-RV.v[0]*t/30,RV.cy-RV.v[1]*t/30));
+  var now=ser[0]>=0.1,first=-1,end=-1,mx=Math.max.apply(null,ser),txt;
+  for(i=0;i<ser.length;i++){if(first<0&&ser[i]>=0.1)first=i*5;if(now&&end<0&&ser[i]<0.1)end=i*5;}
+  if(now)txt=end<0?"🌧️ Il pleut ("+rvWord(ser[0])+"), pas d'arrêt prévu dans les 45 min":"🌧️ Il pleut ("+rvWord(ser[0])+"), fin prévue dans ~"+end+" min";
+  else txt=first<0?"🌂 Pas de pluie prévue dans les 45 min":"🌦️ Pluie "+rvWord(mx)+" dans ~"+first+" min";
+  var kmh=Math.hypot(RV.v[0],RV.v[1])*2*40075/(256*Math.pow(2,RV.z))*Math.cos(state.pt.lat*Math.PI/180);
+  document.getElementById("rvsum").innerHTML="<b>"+txt+"</b><small>"+state.pt.n+(kmh>3?" · pluies en mouvement vers le "+dirName(-RV.v[0],RV.v[1])+" à ~"+Math.round(kmh)+" km/h":"")+"</small>";
+  var h="";for(i=0;i<ser.length;i++){var v=ser[i],ht=v<0.1?2:Math.min(100,25+Math.log(1+v)*30);
+    h+='<div title="+'+i*5+' min : '+fmt(v,1)+' mm/h"><i style="height:'+ht+'%;background:'+(v<0.1?"var(--bd)":v<1?"#7fb6ea":v<4?"#2f6fd0":"#d2342a")+'"></i><span>'+(i%3===0?(i?"+"+i*5:"0"):"")+'</span></div>';}
+  document.getElementById("rvbars").innerHTML=h;
+}
+var RVLUT=null;
+function rvDraw(){
+  var cv2=document.getElementById("radar"),fr=RV.frames[RV.idx];if(!fr)return;
+  var dpr=Math.min(window.devicePixelRatio||1,2),S=Math.round((cv2.parentElement.clientWidth||340)*dpr);cv2.width=cv2.height=S;
+  var c=cv2.getContext("2d"),img=c.createImageData(S,S),d=img.data,x0=RV.cx-RVC/2,y0=RV.cy-RVC/2,k=RVC/S;
+  if(!RVLUT)RVLUT=hex(cssVar("--chip").length===7?cssVar("--chip"):"#eeeeee");
+  for(var y=0,p=0;y<S;y++){var ry=Math.floor(y0+y*k);for(var x=0;x<S;x++,p+=4){
+    var rx=Math.floor(x0+x*k),r=rx>=0&&ry>=0&&rx<RVS&&ry<RVS?fr.R[ry*RVS+rx]:0,col;
+    if(r<0.1)col=RVLUT;else if(r<0.5)col=[170,205,240];else if(r<1)col=[110,165,230];else if(r<2.5)col=[45,110,205];else if(r<5)col=[25,60,165];else if(r<10)col=[240,190,0];else if(r<25)col=[235,90,20];else col=[190,20,60];
+    d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=255;}}
+  c.putImageData(img,0,0);
+  function P(lat,lon){var w=merc(lat,lon);return[(w[0]-RV.ox-x0)/k,(w[1]-RV.oy-y0)/k];}
+  c.lineJoin="round";
+  [["borders","rgba(40,40,40,.4)",1*dpr],["coast","rgba(20,20,20,.8)",1.2*dpr]].forEach(function(L){
+    c.strokeStyle=L[1];c.lineWidth=L[2];(COAST[L[0]]||[]).forEach(function(poly){c.beginPath();poly.forEach(function(q,i){var a=P(q[1],q[0]);if(i)c.lineTo(a[0],a[1]);else c.moveTo(a[0],a[1]);});c.stroke();});
+  });
+  c.font=(12*dpr)+"px system-ui,sans-serif";c.textAlign="left";c.textBaseline="middle";
+  AREAS[state.area].cities.forEach(function(ct){var a=P(ct.lat,ct.lon);if(a[0]<0||a[1]<0||a[0]>S||a[1]>S)return;
+    c.fillStyle="#222";c.beginPath();c.arc(a[0],a[1],2.5*dpr,0,7);c.fill();c.fillStyle="rgba(255,255,255,.85)";var tw=c.measureText(ct.n).width;
+    c.fillRect(a[0]+5*dpr,a[1]-8*dpr,tw+6*dpr,16*dpr);c.fillStyle="#222";c.fillText(ct.n,a[0]+8*dpr,a[1]);});
+  var m=P(state.pt.lat,state.pt.lon);c.strokeStyle="#d2342a";c.lineWidth=2.5*dpr;c.beginPath();c.arc(m[0],m[1],7*dpr,0,7);c.stroke();
+  c.beginPath();c.arc(m[0],m[1],2*dpr,0,7);c.fillStyle="#d2342a";c.fill();
+  var mins=Math.round((fr.t-RV.frames[3].t)/60000),hh=fHH.format(new Date(fr.t)).replace(":"," h ");
+  document.getElementById("rvt").innerHTML=(mins===0?"Maintenant":mins<0?mins+" min":"+"+mins+" min <small>prévision</small>")+" <small>· "+hh+"</small>";
+  c.fillStyle="rgba(0,0,0,.55)";c.font=(11*dpr)+"px system-ui,sans-serif";c.textAlign="right";c.textBaseline="bottom";c.fillText("Radar : RainViewer",S-6*dpr,S-4*dpr);
+  if(fr.fc){c.strokeStyle="rgba(210,52,42,.7)";c.lineWidth=4*dpr;c.strokeRect(2*dpr,2*dpr,S-4*dpr,S-4*dpr);}
+}
+function rvStep(i){RV.idx=Math.max(0,Math.min(RV.frames.length-1,i));rvDraw();}
+function rvPlay(){
+  var b=document.getElementById("rvplay");
+  if(RV.timer){clearInterval(RV.timer);RV.timer=null;b.textContent="▶";return;}
+  b.textContent="❚❚";RV.timer=setInterval(function(){rvStep(RV.idx>=RV.frames.length-1?0:RV.idx+1);},700);
+}
+
 function setModel(m){
   state.model=m;
   Array.prototype.forEach.call(document.querySelectorAll("#models button"),function(b){b.classList.toggle("on",b.dataset.m===m);});
@@ -601,7 +744,7 @@ function setVar(v){
   render();
 }
 function markChips(){Array.prototype.forEach.call(document.querySelectorAll("#cities .chip"),function(b){b.classList.toggle("on",b.dataset.n===state.pt.n);});}
-function setPoint(p){state.pt={n:p.n,lat:p.lat,lon:p.lon};save();markChips();render();}
+function setPoint(p){state.pt={n:p.n,lat:p.lat,lon:p.lon};save();markChips();render();rvLoad();}
 function setStep(s){state.s=Math.max(0,Math.min(NS-1,s));render();}
 function play(){
   state.playing=!state.playing;
@@ -695,9 +838,12 @@ function init(){
   document.getElementById("play").onclick=play;
   document.getElementById("speed").onclick=function(){sp=(sp+1)%3;this.textContent=SPL[sp];if(state.playing){state.playing=false;play();}};
   document.getElementById("reload").onclick=refresh;
+  document.getElementById("rvprev").onclick=function(){rvStep(RV.idx-1);};
+  document.getElementById("rvnext").onclick=function(){rvStep(RV.idx+1);};
+  document.getElementById("rvplay").onclick=rvPlay;
   bindMap();
   var rt=null;
-  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){buildMap();render();},150);});
+  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){buildMap();render();rvDraw();},150);});
   buildMap();
 }
 function cityChips(){
@@ -729,7 +875,7 @@ function markVars(){Array.prototype.forEach.call(document.querySelectorAll("#var
 function start(){
   document.getElementById("sl").max=NS-1;
   document.getElementById("err").style.display="none";
-  ready=true;status();render();
+  ready=true;status();render();rvLoad();
 }
 function fail(e){
   var el=document.getElementById("err");el.style.display="block";el.textContent="Impossible de charger les données : "+e.message;
@@ -738,11 +884,12 @@ function fail(e){
 function refresh(){
   var b=document.getElementById("reload");b.textContent="↻ …";
   var prevRun=RUN;
-  load().then(function(){start();b.textContent=RUN!==prevRun?"✓ Nouvelle":"✓ À jour";setTimeout(function(){b.textContent="↻ Actualiser";},2500);})
+  load().then(function(){start();rvLoad(true);b.textContent=RUN!==prevRun?"✓ Nouvelle":"✓ À jour";setTimeout(function(){b.textContent="↻ Actualiser";},2500);})
         .catch(function(e){b.textContent="↻ Actualiser";fail(e);});
 }
 // À la réouverture de l'appli après plusieurs heures, recharger si une prévision plus récente peut exister.
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&ready&&Date.now()-BUILT>6*3600000)refresh();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&ready){if(Date.now()-BUILT>6*3600000)refresh();rvLoad();}});
+setInterval(function(){if(!document.hidden&&ready)rvLoad();},5*60000);  // nouvelle image radar toutes les 10 min
 
 init();
 load().then(function(){buildMap();resetView();start();}).catch(fail);

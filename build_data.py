@@ -1,6 +1,6 @@
 """Télécharge le dernier run commun ECMWF (IFS open data) + GFS et écrit site/data.json.
 
-Usage : python build_data.py [--out site/data.json] [--max-step 240]
+Usage : python build_data.py [--out site/data.json] [--max-step 360]
 Le run choisi est le plus récent (00 ou 12 UTC) disponible jusqu'à +max-step chez les deux modèles.
 """
 import argparse, base64, json, os, sys, urllib.request, urllib.error
@@ -12,10 +12,11 @@ from ecmwf.opendata import Client
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "site", "data.json"))
-ap.add_argument("--max-step", type=int, default=240)
+ap.add_argument("--max-step", type=int, default=360)
 args = ap.parse_args()
 
-STEPS = [s for s in list(range(0, 145, 3)) + list(range(150, 241, 6)) if s <= args.max_step]
+# 3 h jusqu'à +144 h, 6 h jusqu'à +240 h, puis 12 h jusqu'à +360 h (15 jours)
+STEPS = [s for s in list(range(0, 145, 3)) + list(range(150, 241, 6)) + list(range(252, 361, 12)) if s <= args.max_step]
 LATS = np.arange(60, 35.99, -0.5)
 LONS = np.arange(-15, 25.01, 0.5)
 ri = np.round((90 - LATS) / 0.25).astype(int)

@@ -4,10 +4,11 @@
 - Ne pas lire `site/data.json` (8 Mo, régénéré, non versionné).
 
 ## Fichiers
-- `build_data.py` : choisit le dernier run commun ECMWF/GFS (00 ou 12 UTC), télécharge, écrit `site/data.json` (Int16 base64, grille 0,5°, 65 échéances : 3 h jusqu'à +144 h puis 6 h jusqu'à +240 h). Test rapide : `--max-step 12`.
+- `build_data.py` : choisit le dernier run commun ECMWF/GFS (00 ou 12 UTC), télécharge, écrit `site/data.json` (Int16 base64, grille 0,5°, 75 échéances : 3 h jusqu'à +144 h, 6 h jusqu'à +240 h, puis 12 h jusqu'à +360 h (15 jours)). Test rapide : `--max-step 12`.
 - Variables : t2m, t850, u10, v10, msl, pr (mm/h), cloud (%, ECMWF `tcc`, GFS `TCDC entire atmosphere`). Vent affiché en m/s. Symboles météo (soleil/nuages/pluie/neige) et jour par jour calculés dans la page (`sym`, `days`, `sunUp`).
 - `build_data.py` écrit aussi `site/world.json` (monde, 2,5°, pas 6 h puis 12 h, octets u8 : valeur = off + octet/sc), chargé seulement en mode « Monde ».
 - `verify.py` (+ `.github/workflows/verify.yml`, chaque lundi) : un an de prévisions archivées (Open-Meteo Previous Runs) contre la station Météo-France de Vatry -> `VERIF.md` + `site/correction.json` (biais modèle/J/saison/créneau 3 h, mélange, termes lunaires testés hors échantillon). La page corrige t2m et vent à moins de 60 km de la station.
+- Radar « Pluie dans les 45 min » (`rvLoad`, `rvDraw` dans index.html) : tuiles RainViewer (zoom 7, 3×3, palette Universal Blue décodée en dBZ puis mm/h). RainViewer ne donne plus de prévision : déplacement mesuré entre l'image -30 min et la dernière, prolongé à +15/+30/+45 min.
 - `coast.py`, `icons.py` : à relancer seulement si on change la zone ou l'icône (résultats versionnés).
 - `site/` : `index.html` (tout le JS, sans bibliothèque), `sw.js` (hors connexion, réseau d'abord), `manifest.webmanifest`.
 - `.github/workflows/update.yml` : 08:40, 20:40 et 02:20 UTC, régénère et publie sur GitHub Pages.
@@ -19,4 +20,4 @@
 ## À faire ensuite (ordre)
 1. Lire le premier VERIF.md produit par Actions ; ajuster si besoin. Monde : prévision détaillée au point (Open-Meteo depuis le téléphone).
 2. Ensembles ECMWF ENS / GEFS : fourchettes et probabilités à 7-14 jours.
-3. Radar 0-2 h (RainViewer). 4. Fiabilité mesurée. 5. Plus beau (fond de carte, isolignes). 6. Alléger data.json.
+3. Radar : déplacement par zones (pas un seul vecteur) si besoin. 4. Fiabilité mesurée. 5. Plus beau (fond de carte, isolignes). 6. Alléger data.json.
