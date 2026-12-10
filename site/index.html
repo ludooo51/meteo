@@ -89,7 +89,8 @@ body.noscroll{overflow:hidden}
 .leaflet-container{font:inherit}
 #rmwrap .leaflet-control-attribution{font-size:9.5px;line-height:1.3;background:rgba(255,255,255,.7)}
 .rvsum{margin:2px 0 6px;font-size:15px}.rvsum small{display:block;color:var(--tx2);font-size:12.5px;margin-top:2px}
-.rvbars{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;height:46px;align-items:end}
+.leaflet-control-layers-toggle{background-image:none!important;width:40px!important;height:40px!important;display:flex;align-items:center;justify-content:center;font-size:20px}.leaflet-control-layers-toggle::before{content:"🛰️"}
+.rvbars{display:grid;grid-template-columns:repeat(25,1fr);gap:2px;height:46px;align-items:end}
 .rvbars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
 .rvbars i{display:block;border-radius:3px 3px 0 0;min-height:2px}
 .rvbars span{font-size:10.5px;color:var(--tx2);text-align:left;height:13px;line-height:13px}
@@ -115,18 +116,18 @@ body.noscroll{overflow:hidden}
       <div class="rmtl"><span id="rmt">…</span><input type="range" id="rmsl" min="0" max="15" value="12" step="1" aria-label="Heure du radar"></div>
     </div>
   </div>
-  <p class="note" style="margin:6px 0 0">Glisse pour te déplacer, pince pour zoomer, touche la carte pour choisir un point. Radar des 2 dernières heures, puis prévision jusqu'à +1 h toutes les 15 min (bordure rouge) en prolongeant le déplacement des pluies : fiable surtout jusqu'à 30 min, moins au-delà ; les averses qui naissent sur place ne sont pas prévues.</p>
+  <p class="note" style="margin:6px 0 0">Glisse pour te déplacer, pince pour zoomer, touche la carte pour choisir un point. Fond satellite avec noms des villes (bouton en haut à droite pour le plan). Radar de la dernière heure, puis prévision jusqu'à +2 h toutes les 15 min (bordure rouge) en prolongeant le déplacement des pluies : fiable surtout jusqu'à 30-60 min, de plus en plus incertaine ensuite ; les averses qui naissent sur place ne sont pas prévues.</p>
 </div>
 
 <div class="card">
   <div class="row" style="justify-content:space-between">
     <div class="seg" id="models" role="group" aria-label="Modèle">
-      <button data-m="ecmwf" class="on">ECMWF</button><button data-m="gfs">GFS</button><button data-m="diff">Écart</button>
+      <button data-m="ecmwf" class="on">ECMWF</button><button data-m="gfs">GFS</button><button data-m="arome" style="display:none">AROME</button><button data-m="arpege" style="display:none">ARPEGE</button><button data-m="icon" style="display:none">ICON</button><button data-m="diff">Écart</button>
     </div>
     <button class="chip on" id="vt" aria-pressed="true">Valeurs</button>
   </div>
   <div class="seg" id="areas" role="group" aria-label="Zone" style="margin-top:8px;width:max-content">
-    <button data-a="eu">🇪🇺 Europe</button><button data-a="world">🌍 Monde (test)</button>
+    <button data-a="eu">🇪🇺 Europe</button><button data-a="fr">🇫🇷 France (5 modèles)</button><button data-a="world">🌍 Monde (test)</button>
   </div>
   <div class="scroll" id="vars" style="margin-top:8px"></div>
   <div id="when">Chargement…</div>
@@ -178,6 +179,7 @@ var WORLD=[
  {n:"La Réunion",lat:-21.11,lon:55.53,label:false},{n:"Pointe-à-Pitre",lat:16.24,lon:-61.53,label:false}
 ];
 var AREAS={eu:{file:"data.json",coast:"coast.json",maxz:6,midlat:48,cities:CITIES,name:"Europe de l'Ouest"},
+           fr:{file:"france.json",coast:"coast.json",maxz:10,midlat:48.5,cities:CITIES,name:"France Nord-Est (AROME, ARPEGE, ICON, ECMWF, GFS)"},
            world:{file:"world.json",coast:"coast_world.json",maxz:16,midlat:0,cities:WORLD,name:"monde"}};
 var VARS={
  sky:{label:"Temps (soleil, nuages, pluie)",unit:"%",min:0,max:100,dec:0,cm:"cloud",dmax:50,key:"cloud"},
@@ -201,7 +203,7 @@ var LON0=-15,LAT0=60,SPAN_LON=40,SPAN_LAT=24,MAXZ=6,RES=0.5,DS={};
 var saved={};try{saved=JSON.parse(localStorage.getItem("meteo")||"{}");}catch(e){}
 var state={area:AREAS[saved.area]?saved.area:"eu",model:"ecmwf",v:VARS[saved.v]?saved.v:"sky",s:0,pt:saved.pt&&isFinite(saved.pt.lat)?saved.pt:HOME,playing:false,vals:true};
 var V={z:1,lon0:LON0,lat0:LAT0,spanLon:SPAN_LON,spanLat:SPAN_LAT};
-var CORR=null,COAST=null,F={},NX=0,NY=0,N=0,NS=0,RUN=0,BUILT=0,MIDN=[];
+var MODS=["ecmwf","gfs"],RUNS=null,CORR=null,COAST=null,F={},NX=0,NY=0,N=0,NS=0,RUN=0,BUILT=0,MIDN=[];
 var STEPS=[],LUT={},W=0,H=0,CSSW=360,timer=null,SPD=[1800,900,450],SPL=["0,5×","1×","2×"],sp=1,raf=0,ready=false;
 var cv=document.getElementById("map"),ctx=cv.getContext("2d");
 var chartCv=document.getElementById("chart");
@@ -223,7 +225,7 @@ Object.keys(CM).forEach(function(k){LUT[k]=mkLut(CM[k]);});
 function decode(b64,scale){  // scale : nombre (Int16) ou [décalage, échelle] (octets, monde)
   var bin=atob(b64),n=bin.length,u8=new Uint8Array(n);
   for(var i=0;i<n;i++)u8[i]=bin.charCodeAt(i);
-  if(Array.isArray(scale)){var o=scale[0],k=scale[1],r=new Float32Array(n);for(var q=0;q<n;q++)r[q]=o+u8[q]/k;return r;}
+  if(Array.isArray(scale)){var o=scale[0],k=scale[1],r=new Float32Array(n);var nn=scale.length>2;for(var q=0;q<n;q++)r[q]=nn&&u8[q]===255?NaN:o+u8[q]/k;return r;}
   var i16=new Int16Array(u8.buffer),f=new Float32Array(i16.length);
   for(var j=0;j<i16.length;j++)f[j]=i16[j]/scale;
   return f;
@@ -236,6 +238,7 @@ var fHour=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"numeric
 function status(){
   var age=(Date.now()-RUN)/3600000,el=document.getElementById("sub");
   var txt="Prévision du "+fRun.format(new Date(RUN))+" (run "+new Date(RUN).getUTCHours()+" h UTC), il y a "+Math.round(age)+" h. ECMWF et GFS jusqu'à +"+STEPS[NS-1]+" h.";
+  if(state.area==="fr"&&RUNS)txt="Détail France Nord-Est, pas de 3 h. Runs : "+MODS.map(function(m){return MNAME[m]+" "+(RUNS[m]?new Date(Date.parse(RUNS[m])).getUTCHours()+" h UTC":"—");}).join(" · ")+". Gris sur la carte : hors portée du modèle (AROME ≈ +51 h, ARPEGE ≈ +102 h, ICON-EU +120 h).";
   if(state.area==="world")txt+=" Monde : grille de 2,5° (≈ 250 km), pas de 6 h puis 12 h, sans correction locale.";
   if(!navigator.onLine)txt+=" Hors connexion : dernière prévision enregistrée.";
   if(age>30)txt+=" Attention : prévision ancienne.";
@@ -251,7 +254,9 @@ function load(){
     var D=r[0];COAST=r[1];NX=D.lons.length;NY=D.lats.length;N=NX*NY;NS=D.steps.length;STEPS=D.steps.slice();
     RES=D.lats[0]-D.lats[1];LON0=D.lons[0];LAT0=D.lats[0];SPAN_LON=(NX-1)*RES;SPAN_LAT=(NY-1)*RES;MAXZ=A.maxz;
         RUN=Date.parse(D.run);BUILT=D.built?Date.parse(D.built):RUN;F={};
-    ["ecmwf","gfs"].forEach(function(m){
+    MODS=["ecmwf","gfs","arome","arpege","icon"].filter(function(m){return D.data[m];});
+    RUNS=D.runs||null;
+    MODS.forEach(function(m){
       F[m]={};
       Object.keys(D.data[m]).forEach(function(k){F[m][k]=decode(D.data[m][k],D.u8?D.u8[k]:D.scale[k]);});
       var w=new Float32Array(F[m].u10.length);
@@ -330,7 +335,7 @@ function symAt(m,s,lon,lat){
 }
 // --- correction locale (biais mesurés sur un an contre la station, voir VERIF.md) --------
 function corrOn(lat,lon){
-  if(!CORR||state.area!=="eu")return false;
+  if(!CORR||(state.area!=="eu"&&state.area!=="fr"))return false;
   var dy=(lat-CORR.lat)*111,dx=(lon-CORR.lon)*111*Math.cos(lat*Math.PI/180);
   return Math.hypot(dx,dy)<=CORR.radius_km;
 }
@@ -345,11 +350,11 @@ function corrDelta(m,k,s){  // biais à retirer pour le modèle m, la variable k
 function at(m,k,s,lon,lat){  // valeur au point, corrigée près de la station
   if(k==="wind"){var w=uvAt(m,s,lon,lat);return Math.hypot(w[0],w[1]);}
   var x=samp(F[m][k],s,lon,lat);
-  return k==="t2m"&&corrOn(lat,lon)?x-corrDelta(m,k,s):x;
+  return k==="t2m"&&(m==="ecmwf"||m==="gfs")&&corrOn(lat,lon)?x-corrDelta(m,k,s):x;
 }
 function uvAt(m,s,lon,lat){
   var u=samp(F[m].u10,s,lon,lat),v=samp(F[m].v10,s,lon,lat);
-  if(!corrOn(lat,lon))return[u,v];
+  if(!corrOn(lat,lon)||(m!=="ecmwf"&&m!=="gfs"))return[u,v];
   var w=Math.hypot(u,v),wc=Math.max(0,w-corrDelta(m,"wind",s)),f=w>0.05?wc/w:1;
   return[u*f,v*f];
 }
@@ -391,6 +396,7 @@ function renderMap(){
       var i=ry+ci[x],fx=cf[x];
       var val=(A[i]*(1-fx)+A[i+1]*fx)*(1-fy)+(A[i+NX]*(1-fx)+A[i+NX+1]*fx)*fy;
       if(diff)val-=(B[i]*(1-fx)+B[i+1]*fx)*(1-fy)+(B[i+NX]*(1-fx)+B[i+NX+1]*fx)*fy;
+      if(val!==val){d[p]=96;d[p+1]=98;d[p+2]=104;d[p+3]=255;continue;}  // hors portée du modèle
       var t=(val-sc.min)/span*255;t=t<0?0:t>255?255:t|0;
       d[p]=lut[t*3];d[p+1]=lut[t*3+1];d[p+2]=lut[t*3+2];d[p+3]=255;
       if(P){
@@ -463,12 +469,14 @@ function overlay(){
         }
         ly=y+Math.max(arrowMax*.5,fs*.6)+fs*.55;
       }
+      if(state.vals&&!near&&state.model!=="diff"&&samp(F[state.model].t2m,state.s,lon,lat)!==samp(F[state.model].t2m,state.s,lon,lat))continue;
       if(state.vals&&!near&&state.v==="sky"&&state.model!=="diff"){
         ctx.font=(fs*1.35)+"px system-ui,sans-serif";ctx.fillText(symAt(state.model,state.s,lon,lat)[0],x,y);
         continue;
       }
       if(state.vals&&!near){
         var val=valueAt(lon,lat,state.s);
+        if(val!==val)continue;
         if(state.v==="pr"&&Math.abs(val)<.05)continue;
         label(fmtVal(val,big),x,ly,fs);
       }
@@ -478,7 +486,8 @@ function overlay(){
     ctx.fillStyle="#fff";ctx.strokeStyle="#111";ctx.lineWidth=1.3;
     ctx.beginPath();ctx.arc(o.x,o.y,Math.max(2.5,u*2.6),0,6.3);ctx.fill();ctx.stroke();
     var txt=o.c.n;
-    if(state.vals)txt+=" "+(state.v==="sky"&&state.model!=="diff"?symAt(state.model,state.s,o.c.lon,o.c.lat)[0]:fmtVal(valueAt(o.c.lon,o.c.lat,state.s),big));
+    var cv0=valueAt(o.c.lon,o.c.lat,state.s);
+    if(state.vals&&cv0===cv0)txt+=" "+(state.v==="sky"&&state.model!=="diff"?symAt(state.model,state.s,o.c.lon,o.c.lat)[0]:fmtVal(cv0,big));
     ctx.font="600 "+fs+"px system-ui,sans-serif";
     var tw=ctx.measureText(txt).width;
     ctx.textAlign="left";
@@ -520,17 +529,22 @@ function pointVals(s){
   var v=key(state.v);
   return{e:at("ecmwf",v,s,state.pt.lon,state.pt.lat),g:at("gfs",v,s,state.pt.lon,state.pt.lat)};
 }
+var MCOL={ecmwf:"var(--ac)",gfs:"var(--or)",arome:"#2e9e5b",arpege:"#8e44ad",icon:"#d6336c"},MNAME={ecmwf:"ECMWF",gfs:"GFS",arome:"AROME",arpege:"ARPEGE",icon:"ICON-EU"};
 function values(){
-  var v=VARS[state.v],p=pointVals(state.s),dec=v.dec,pt=state.pt,s=state.s;
+  var v=VARS[state.v],dec=v.dec,pt=state.pt,s=state.s,k=key(state.v);
   document.getElementById("ptitle").textContent=pt.n+" · "+(state.v==="sky"?"Nuages":v.label);
   function extra(m){  // symbole du temps + vent pour chaque modèle
     var y=symAt(m,s,pt.lon,pt.lat),uv=uvAt(m,s,pt.lon,pt.lat),u=uv[0],w=uv[1];
     return '<span class="sym">'+y[0]+' '+y[1]+'<br>💨 '+fmt(Math.hypot(u,w),0)+' m/s '+dirName(u,w)+'</span>';
   }
-  document.getElementById("vals").innerHTML=
-   '<div class="val"><span><i class="dot" style="background:var(--ac)"></i>ECMWF</span><b>'+fmt(p.e,dec)+' <small>'+v.unit+'</small></b>'+extra("ecmwf")+'</div>'+
-   '<div class="val"><span><i class="dot" style="background:var(--or)"></i>GFS</span><b>'+fmt(p.g,dec)+' <small>'+v.unit+'</small></b>'+extra("gfs")+'</div>'+
-   '<div class="val"><span>Écart</span><b>'+sgn(p.e-p.g,dec)+' <small>'+v.unit+'</small></b></div>';
+  var html="",pv={};
+  MODS.forEach(function(m){
+    var x=at(m,k,s,pt.lon,pt.lat);pv[m]=x;
+    html+='<div class="val"><span><i class="dot" style="background:'+MCOL[m]+'"></i>'+MNAME[m]+'</span>'+
+      (x===x?'<b>'+fmt(x,dec)+' <small>'+v.unit+'</small></b>'+extra(m):'<b>—</b><span class="sym">hors portée<br>de ce modèle</span>')+'</div>';
+  });
+  html+='<div class="val"><span>Écart E−G</span><b>'+sgn(pv.ecmwf-pv.gfs,dec)+' <small>'+v.unit+'</small></b></div>';
+  document.getElementById("vals").innerHTML=html;
   var mi=moonInfo(RUN+STEPS[s]*3600000);
   document.getElementById("moon").innerHTML=mi.icon+" "+mi.name+" · "+Math.round(mi.lit*100)+" % éclairée"+
     (corrOn(pt.lat,pt.lon)?' · <b>Corrigé</b> sur un an de mesures ('+CORR.source.split(/[,(]/)[0].trim()+')':'');
@@ -713,15 +727,15 @@ function rvAt(R,x,y){var s=0,n=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx
 function rvWord(r){return r<1?"faible":r<4?"modérée":"forte";}
 function rvSummary(){
   var a=RV.last,ser=[],i,t;
-  for(t=0;t<=60;t+=5)ser.push(rvAt(a.R,a.cx-a.v[0]*t/30,a.cy-a.v[1]*t/30));
+  for(t=0;t<=120;t+=5)ser.push(rvAt(a.R,a.cx-a.v[0]*t/30,a.cy-a.v[1]*t/30));
   var now=ser[0]>=0.1,first=-1,end=-1,mx=Math.max.apply(null,ser),txt;
   for(i=0;i<ser.length;i++){if(first<0&&ser[i]>=0.1)first=i*5;if(now&&end<0&&ser[i]<0.1)end=i*5;}
-  if(now)txt=end<0?"🌧️ Il pleut ("+rvWord(ser[0])+"), pas d'arrêt prévu dans l'heure":"🌧️ Il pleut ("+rvWord(ser[0])+"), fin prévue dans ~"+end+" min";
-  else txt=first<0?"🌂 Pas de pluie prévue dans l'heure":"🌦️ Pluie "+rvWord(mx)+" dans ~"+first+" min";
+  if(now)txt=end<0?"🌧️ Il pleut ("+rvWord(ser[0])+"), pas d'arrêt prévu dans les 2 h":"🌧️ Il pleut ("+rvWord(ser[0])+"), fin prévue dans ~"+end+" min";
+  else txt=first<0?"🌂 Pas de pluie prévue dans les 2 h":"🌦️ Pluie "+rvWord(mx)+" dans ~"+first+" min";
   var kmh=Math.hypot(a.v[0],a.v[1])*2*40075/(256*Math.pow(2,RV.z))*Math.cos(state.pt.lat*Math.PI/180);
   document.getElementById("rvsum").innerHTML="<b>"+txt+"</b><small>"+state.pt.n+(kmh>3?" · pluies en mouvement vers le "+dirName(-a.v[0],a.v[1])+" à ~"+Math.round(kmh)+" km/h":"")+"</small>";
   var h="";for(i=0;i<ser.length;i++){var v=ser[i],ht=v<0.1?2:Math.min(100,25+Math.log(1+v)*30);
-    h+='<div title="+'+i*5+' min : '+fmt(v,1)+' mm/h"><i style="height:'+ht+'%;background:'+(v<0.1?"var(--bd)":v<1?"#7fb6ea":v<4?"#2f6fd0":"#d2342a")+'"></i><span>'+(i%3===0?(i?(i===12?"1 h":"+"+i*5):"0"):"")+'</span></div>';}
+    h+='<div title="+'+i*5+' min : '+fmt(v,1)+' mm/h"><i style="height:'+ht+'%;background:'+(v<0.1?"var(--bd)":v<1?"#7fb6ea":v<4?"#2f6fd0":"#d2342a")+'"></i><span>'+(i%6===0?(i===0?"0":i*5>=60?(i*5/60)+" h":"+"+i*5):"")+'</span></div>';}
   document.getElementById("rvbars").innerHTML=h;
 }
 
@@ -735,11 +749,17 @@ function rmInit(){
     .setView([state.pt.lat,state.pt.lon],6);
   L.control.zoom({position:"topright"}).addTo(map);
   map.attributionControl.setPrefix(false);
-  L.tileLayer(ESRI,{maxZoom:13,
-    attribution:'Fond © Esri, HERE, Garmin, © OpenStreetMap · Radar © <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);
+  var AG="https://server.arcgisonline.com/ArcGIS/rest/services/";
+  var plan=L.tileLayer(ESRI,{maxZoom:13,attribution:'Fond © Esri, HERE, Garmin, © OpenStreetMap · Radar © <a href="https://www.rainviewer.com/">RainViewer</a>'});
+  var sat=L.tileLayer(AG+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:13,attribution:'Satellite © Esri, Maxar, Earthstar Geographics · Radar © <a href="https://www.rainviewer.com/">RainViewer</a>'});
   map.createPane("radar").style.zIndex=410;
   RM.fcPane=map.createPane("fc");RM.fcPane.style.zIndex=411;
   map.createPane("labels").style.zIndex=450;map.getPane("labels").style.pointerEvents="none";
+  map.createPane("names").style.zIndex=440;map.getPane("names").style.pointerEvents="none";
+  var names=L.tileLayer(AG+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:13,pane:"names"});  // villes, routes, frontières par-dessus le radar
+  var satG=L.layerGroup([sat,names]);
+  satG.addTo(map);
+  L.control.layers({"🛰️ Satellite":satG,"🗺️ Plan":plan},null,{position:"topright",collapsed:true}).addTo(map);
   RM.marker=L.circleMarker([state.pt.lat,state.pt.lon],{radius:8,color:"#d2342a",weight:3,fillColor:"#d2342a",fillOpacity:.25,pane:"labels"}).addTo(map);
   map.on("click",function(e){var ll=e.latlng.wrap();setPoint({n:"Point "+fmt(ll.lat,2)+"° N, "+fmt(ll.lng,2)+"° E",lat:ll.lat,lon:ll.lng});});
   map.on("zoom move",rmShift);
@@ -758,12 +778,13 @@ function rmInit(){
 function rmLayers(){  // une couche par image passée + une copie de la dernière pour la prévision
   if(!RM.map||!RVJ)return;
   var p=RVJ.radar.past,stamp=p[p.length-1].time;
+  p=p.filter(function(f){return f.time>=stamp-3600;});  // 1 h passée
   if(stamp!==RM.stamp){
     RM.layers.forEach(function(l){RM.map.removeLayer(l);});RM.layers=[];RM.stamp=stamp;
     p.forEach(function(f,i){RM.layers.push(L.tileLayer(RVJ.host+f.path+"/256/{z}/{x}/{y}/2/1_1.png",
       {pane:"radar",opacity:0,maxNativeZoom:7,maxZoom:13,zIndex:i}).addTo(RM.map));});
     RM.layers.push(L.tileLayer(RVJ.host+p[p.length-1].path+"/256/{z}/{x}/{y}/2/1_1.png",{pane:"fc",opacity:0,maxNativeZoom:7,maxZoom:13}).addTo(RM.map));
-    RM.frames=p.map(function(f){return{t:f.time*1000,fc:0};}).concat([15,30,45,60].map(function(k){return{t:stamp*1000+k*60000,fc:k};}));
+    RM.frames=p.map(function(f){return{t:f.time*1000,fc:0};}).concat([15,30,45,60,75,90,105,120].map(function(k){return{t:stamp*1000+k*60000,fc:k};}));
     var sl=document.getElementById("rmsl");sl.max=RM.frames.length-1;RM.idx=p.length-1;
   }
   RM.marker.setLatLng([state.pt.lat,state.pt.lon]);
@@ -776,7 +797,7 @@ function rmShift(){  // décale la couche « prévision » selon le déplacement
 }
 function rmShow(){
   var f=RM.frames[RM.idx];if(!f)return;var n=RM.layers.length-1;
-  RM.layers.forEach(function(l,i){l.setOpacity(f.fc?(i===n?.7:0):(i===RM.idx?.7:0));});
+  RM.layers.forEach(function(l,i){l.setOpacity(f.fc?(i===n?.8:0):(i===RM.idx?.8:0));});
   rmShift();
   var mins=Math.round((f.t-RM.stamp*1000)/60000),hh=fHH.format(new Date(f.t)).replace(":"," h ");
   document.getElementById("rmt").innerHTML=hh+" <small>"+(mins===0?"maintenant":mins<0?mins+" min":"prévision +"+mins+" min")+"</small>";
@@ -792,6 +813,13 @@ function rmPlay(){
   RM.timer=setInterval(function(){if(RM.idx>=RM.frames.length-1){rmStep(RM.frames.length-1);rmStop();return;}rmStep(RM.idx+1);},600);
 }
 
+function syncModels(){
+  Array.prototype.forEach.call(document.querySelectorAll("#models button"),function(b){
+    var m=b.dataset.m;b.style.display=(m==="diff"||MODS.indexOf(m)>=0)?"":"none";
+  });
+  if(state.model!=="diff"&&MODS.indexOf(state.model)<0)state.model="ecmwf";
+  Array.prototype.forEach.call(document.querySelectorAll("#models button"),function(b){b.classList.toggle("on",b.dataset.m===state.model);});
+}
 function setModel(m){
   state.model=m;
   Array.prototype.forEach.call(document.querySelectorAll("#models button"),function(b){b.classList.toggle("on",b.dataset.m===m);});
@@ -914,13 +942,13 @@ function cityChips(){
   });
   markChips();
   Array.prototype.forEach.call(document.querySelectorAll("#areas button"),function(b){b.classList.toggle("on",b.dataset.a===state.area);});
-  var t8=document.querySelector('#vars [data-v="t850"]');if(t8)t8.style.display=state.area==="world"?"none":"";
+  var t8=document.querySelector('#vars [data-v="t850"]');if(t8)t8.style.display=state.area==="eu"?"":"none";
 }
 function setArea(a){
   if(a===state.area||!AREAS[a])return;
   var keep=RUN+STEPS[state.s]*3600000;
   state.area=a;if(state.playing)play();
-  if(a==="world"&&state.v==="t850")state.v="t2m";
+  if(a!=="eu"&&state.v==="t850")state.v="t2m";
   document.getElementById("sub").textContent="Chargement de la carte "+AREAS[a].name+"…";
   DS.keepT=keep;
   load().then(function(){
@@ -932,7 +960,7 @@ function markVars(){Array.prototype.forEach.call(document.querySelectorAll("#var
 function start(){
   document.getElementById("sl").max=NS-1;
   document.getElementById("err").style.display="none";
-  ready=true;status();render();rmInit();rvLoad();
+  ready=true;syncModels();status();render();rmInit();rvLoad();
 }
 function fail(e){
   var el=document.getElementById("err");el.style.display="block";el.textContent="Impossible de charger les données : "+e.message;

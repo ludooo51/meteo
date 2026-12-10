@@ -13,6 +13,9 @@
 - `site/` : `index.html` (tout le JS ; seule bibliothèque : Leaflet 1.9.4 embarqué dans `site/lib/` pour la carte radar), `sw.js` (hors connexion, réseau d'abord), `manifest.webmanifest`.
 - `.github/workflows/update.yml` : 08:40, 20:40 et 02:20 UTC, régénère et publie sur GitHub Pages.
 
+- `build_regional.py` : écrit `site/france.json` (Nord-Est, 0,1°, pas de 3 h jusqu'à +120 h, octets, 255 = vide/hors portée) avec 5 modèles : ECMWF et GFS (repris de data.json, interpolés), AROME (SP1+SP2, ≈ +51 h) et ARPEGE 0,1° (SP1, ≈ +102 h) via le stockage Météo-France `meteofrance-pnt.s3.rbx.io.cloud.ovh.net` (listing S3 + paquets de 6 ou 12 h, ~1 Go par build), ICON-EU via `opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/<VAR>/r/<run>/s/` (grille icosaédrique -> plus proche cellule avec CLAT/CLON). Un modèle en échec est ignoré. Zone « France » de la page (`AREAS.fr`), boutons de modèles dans `syncModels`.
+- Carte radar : fond Esri satellite + couche de noms (pane `names`), bouton Plan/Satellite, 1 h passée + prévision +2 h (15 min).
+
 ## Pièges
 - Grille ECMWF open data commence à 180° E (décalage des colonnes). `tp` ECMWF cumulée. GFS `PRATE` absent à +0.
 - Heures en Europe/Paris via Intl (format fr « 0 h » : utiliser parseInt).

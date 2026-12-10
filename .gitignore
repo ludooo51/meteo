@@ -4,3 +4,5 @@ site/data.json
 __pycache__/
 .impeccable/
 .claude/
+site/world.json
+site/france.json
