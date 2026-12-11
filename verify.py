@@ -126,6 +126,7 @@ while a <= END:
     a = b + dt.timedelta(days=1)
 FC = pd.concat(parts)
 FC = FC[~FC.index.duplicated()]
+FC = FC.apply(pd.to_numeric, errors="coerce")  # colonnes entièrement vides (null) -> nombres
 
 
 def col(m, k, L):
