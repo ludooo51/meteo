@@ -8,8 +8,9 @@ Sources : Open-Meteo Previous Runs API (prévisions passées J+0 à J+7), Mété
 de la Marne, data.gouv.fr) ; repli Meteostat puis ERA5 si la station n'est pas trouvée.
 Usage : python verify.py [--days 365]
 """
-import argparse, datetime as dt, gzip, io, json, math, os, re, sys, urllib.request
+import argparse, datetime as dt, gzip, io, json, math, os, re, sys, time, urllib.request
 import numpy as np
+from scipy.optimize import nnls
 import pandas as pd
 
 ap = argparse.ArgumentParser()
@@ -19,7 +20,8 @@ args = ap.parse_args()
 ROOT = os.path.dirname(os.path.abspath(__file__))
 HOME = (49.06, 4.47)                       # Billy-le-Grand
 VATRY = (48.776, 4.184)                    # Châlons-Vatry
-MODELS = {"ecmwf": "ecmwf_ifs025", "gfs": "gfs_global"}
+MODELS = {"ecmwf": "ecmwf_ifs025", "gfs": "gfs_global", "arome": "meteofrance_arome_france",
+          "arpege": "meteofrance_arpege_europe", "icon": "icon_eu"}
 LEADS = list(range(0, 8))                  # J+0 .. J+7
 VARS = {"t2m": "temperature_2m", "wind": "wind_speed_10m", "pr": "precipitation"}
 END = dt.date.today() - dt.timedelta(days=2)
@@ -39,6 +41,8 @@ def get(url, tries=4):
             log("  essai", t + 1, "échoué :", e)
             if t == tries - 1:
                 raise
+            if "429" in str(e):  # limite Open-Meteo : on attend la minute suivante
+                time.sleep(70)
 
 
 # --- observations ------------------------------------------------------------
@@ -184,13 +188,36 @@ for k in ("t2m", "wind"):
     s["bias"] = (te["f_" + k] - te["o_" + k]).groupby([te.m, te.L]).mean()
     # meilleur mélange ECMWF / GFS (après correction) par échéance
     piv = te.reset_index().pivot_table(index=["index", "L"], columns="m", values="c")
+    piv = piv[["ecmwf", "gfs"]]
     obs = te[te.m == "ecmwf"].reset_index().set_index(["index", "L"])["o_" + k]
     piv = piv.join(obs).dropna()
     mix = {}
     for L, g in piv.groupby(level="L"):
         best = min((abs(w * g.ecmwf + (1 - w) * g.gfs - g["o_" + k]).mean(), w) for w in np.linspace(0, 1, 11))
         mix[int(L)] = (round(float(best[1]), 1), float(best[0]))
-    report[k] = (s, mix)
+    # mélange de tous les modèles disponibles à cette échéance (poids >= 0, somme 1), appris puis testé hors échantillon
+    trc = tr.assign(c=apply_bias(tr, k, tab))
+    mix5 = {}
+    for L in LEADS:
+        cols = {}
+        for part in (trc, te):
+            pv = part[part.L == L].reset_index().pivot_table(index="index", columns="m", values="c")
+            cols[id(part)] = pv
+        ptr, pte = cols[id(trc)], cols[id(te)]
+        ms = [m for m in MODELS if m in ptr and m in pte and ptr[m].notna().sum() > 200]
+        if len(ms) < 2:
+            continue
+        ot = d[(d.L == L) & (d.m == ms[0])]["o_" + k]
+        a = ptr[ms].join(ot.rename("o"), how="inner").dropna()
+        b = pte[ms].join(ot.rename("o"), how="inner").dropna()
+        if len(a) < 200 or len(b) < 100:
+            continue
+        w, _ = nnls(a[ms].values, a.o.values)
+        w = w / w.sum() if w.sum() > 0 else np.ones(len(ms)) / len(ms)
+        err = lambda x: float(np.abs(x - b.o.values).mean())
+        mix5[L] = {"w": {m: round(float(x), 2) for m, x in zip(ms, w)}, "err": err(b[ms].values @ w),
+                   "best_single": min((err(b[m].values), m) for m in ms), "n": len(b)}
+    report[k] = (s, mix, mix5)
     # tables finales sur toute l'année
     full = bias_table(d, k)
     d2 = d.assign(res=apply_bias(d, k, full) - d["o_" + k])
@@ -227,7 +254,8 @@ corr = {"source": SRC, "lat": LAT, "lon": LON, "radius_km": 60, "period": [str(S
         "note": "valeur corrigée = prévision - biais[modèle][J][saison][créneau 3 h UTC] - lune ; saison 0 = déc-fév",
         "bias": {}, "mix": {}, "moon": {}, "moon_used": {}}
 for k in ("t2m", "wind"):
-    s, mix, full, mfull = report[k]
+    s, mix, mix5, full, mfull = report[k]
+    corr.setdefault("mix5", {})[k] = {str(L): v["w"] for L, v in mix5.items()}
     corr["mix"][k] = {str(L): w for L, (w, _) in mix.items()}
     corr["moon_used"][k] = moon_ok(k)
     corr["bias"][k], corr["moon"][k] = {}, {}
@@ -242,19 +270,24 @@ json.dump(corr, open(os.path.join(ROOT, "site", "correction.json"), "w"), separa
 
 f2 = lambda x: ("%.2f" % x).replace(".", ",")
 L_ = lambda L: "J+%d" % L
-md = ["# Vérification sur un an : ECMWF et GFS contre la réalité", "",
+md = ["# Vérification sur un an : ECMWF, GFS, AROME, ARPEGE et ICON-EU contre la réalité", "",
       "Période : %s au %s. Vérité : %s. Prévisions : Open-Meteo Previous Runs (même point)." % (START, END, SRC), "",
       "Méthode : on apprend les biais sur une semaine sur deux et on mesure le gain sur les autres semaines (jamais vues).",
       "Erreur = écart moyen absolu. J+0 = prévision du jour même, J+3 = faite 3 jours avant.", ""]
 for k, nm, u in (("t2m", "Température 2 m", "°C"), ("wind", "Vent 10 m", "m/s")):
-    s, mix = report[k][0], report[k][1]
+    s, mix, mix5 = report[k][0], report[k][1], report[k][2]
     md += ["## %s (%s)" % (nm, u), "", "| Échéance | Modèle | Biais moyen | Erreur brute | Erreur corrigée | + Lune |", "|---|---|---|---|---|---|"]
     for L in LEADS:
         for m in MODELS:
             if (m, L) in s.index:
                 r = s.loc[(m, L)]
                 md.append("| %s | %s | %s | %s | **%s** | %s |" % (L_(L), m.upper(), f2(r.bias), f2(r.raw), f2(r.cor), f2(r.moon)))
-    md += ["", "Meilleur mélange (part d'ECMWF, après correction) : " +
+    md += ["", "Meilleur mélange de tous les modèles (poids appris sur une moitié des semaines, erreur mesurée sur l'autre) :", ""]
+    for L, v in sorted(mix5.items()):
+        md.append("- %s : %s -> erreur **%s** (meilleur modèle seul : %s %s ; %d mesures)" % (
+            L_(L), " + ".join("%d %% %s" % (round(x * 100), m.upper()) for m, x in sorted(v["w"].items(), key=lambda t: -t[1]) if x >= .05),
+            f2(v["err"]), v["best_single"][1].upper(), f2(v["best_single"][0]), v["n"]))
+    md += ["", "Meilleur mélange ECMWF/GFS seuls (part d'ECMWF, après correction) : " +
            ", ".join("%s %d %% (erreur %s)" % (L_(L), w * 100, f2(e)) for L, (w, e) in sorted(mix.items())), "",
            "Lune : %s" % ("améliore un peu la prévision hors échantillon, termes utilisés." if moon_ok(k) else
                           "aucun gain mesurable hors échantillon (écart moyen %s %s), termes mis à zéro dans l'appli."
