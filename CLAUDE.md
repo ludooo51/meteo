@@ -14,6 +14,7 @@
 - `.github/workflows/update.yml` : 08:40, 20:40 et 02:20 UTC, régénère et publie sur GitHub Pages.
 
 - `build_regional.py` : écrit `site/france.json` (Nord-Est, 0,1°, pas de 3 h jusqu'à +120 h, octets, 255 = vide/hors portée) avec 5 modèles : ECMWF et GFS (repris de data.json, interpolés), AROME (SP1+SP2, ≈ +51 h) et ARPEGE 0,1° (SP1, ≈ +102 h) via le stockage Météo-France `meteofrance-pnt.s3.rbx.io.cloud.ovh.net` (listing S3 + paquets de 6 ou 12 h, ~1 Go par build), ICON-EU via `opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/<VAR>/r/<run>/s/` (grille icosaédrique -> plus proche cellule avec CLAT/CLON). Un modèle en échec est ignoré. Zone « France » de la page (`AREAS.fr`), boutons de modèles dans `syncModels`.
+- Carte principale : isobares (tous les 4 hPa, `isoCompute`/`drawIso`, marching squares sur msl lissée) et centres H/L (`drawHL`) avec le bouton « Isobares » ; palette `wx` (style wxcharts) pour t850 ; étiquette de valeur sur le point choisi (fin de `overlay`). L'APK est une coque qui ouvre https://ludooo51.github.io/meteo/ : pas besoin de le reconstruire, un push sur main suffit.
 - Carte radar : fond Esri satellite + couche de noms (pane `names`), bouton Plan/Satellite, 1 h passée + prévision +2 h (15 min).
 
 ## Pièges
@@ -23,4 +24,4 @@
 ## À faire ensuite (ordre)
 1. Lire le premier VERIF.md produit par Actions ; ajuster si besoin. Monde : prévision détaillée au point (Open-Meteo depuis le téléphone).
 2. Ensembles ECMWF ENS / GEFS : fourchettes et probabilités à 7-14 jours.
-3. Radar : déplacement par zones (pas un seul vecteur) si besoin. 4. Fiabilité mesurée. 5. Plus beau (fond de carte, isolignes). 6. Alléger data.json.
+3. Radar : déplacement par zones (pas un seul vecteur) si besoin. 4. Fiabilité mesurée. 5. Plus beau (fond de carte). 6. Alléger data.json.
