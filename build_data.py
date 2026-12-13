@@ -162,6 +162,66 @@ with cf.ThreadPoolExecutor(8) as ex:
                 wout["gfs"][k][WSTEPS.index(st)] = v - 273.15 if k == "t2m" else v / 100 if k == "msl" else v * 3600 if k == "pr" else v
                 continue
             out["gfs"][k][i] = v - 273.15 if k in ("t2m", "t850") else v / 100 if k == "msl" else v * 3600 if k == "pr" else v
+# --- GFS : pluie = MOYENNE sur la période (fichiers « ave fcst »). Avant, on prenait la ligne « N hour fcst »,
+# qui est la valeur instantanée : très pointue, puis multipliée par 3, 6 ou 12 h -> des pluies absurdes (surtout après +144 h).
+# Fenêtres GFS : f003 = 0-3 h, f006 = 0-6 h, f009 = 6-9 h, f012 = 6-12 h... (6 h), f150 = 144-150 h, f258 = 252-258 h.
+def pr_ave(H):
+    try:
+        base = GFS % (DATE, HH, HH, H)
+        idx = fetch(base + ".idx").decode().splitlines()
+        for j, l in enumerate(idx):
+            if ":PRATE:surface:" in l and "ave fcst" in l:
+                a = int(l.split(":")[1])
+                b = int(idx[j + 1].split(":")[1]) - 1 if j + 1 < len(idx) else ""
+                g = eccodes.codes_new_from_message(fetch(base, {"Range": "bytes=%d-%s" % (a, b)}))
+                vals = eccodes.codes_get_values(g)
+                eccodes.codes_release(g)
+                return sample(vals, ci) * 3600, sample(vals, wci, wri) * 3600
+    except Exception as e:
+        log("GFS pluie moyenne +%d h : échec (%s)" % (H, e))
+    return None
+
+
+NEED = set()
+for lst in (STEPS, WSTEPS):
+    for i in range(1, len(lst)):
+        st, g = lst[i], lst[i] - lst[i - 1]
+        NEED.add(st)
+        if g == 3 and st % 6 == 0:
+            NEED.add(st - 3)
+        elif g == 12:
+            NEED.add(st - 6)
+NEED = sorted(NEED)
+with cf.ThreadPoolExecutor(8) as ex:
+    PRH = dict(zip(NEED, ex.map(pr_ave, NEED)))
+
+
+def pr_mean(st, p, w):  # taux moyen (mm/h) sur la période ]p, st]
+    g = st - p
+    if g == 3:
+        m = PRH.get(st)
+        if m is None:
+            return None
+        if st % 6 == 0:  # f006 = moyenne 0-6 h : la 2e moitié vaut 2 x moyenne(6 h) - moyenne(1re moitié)
+            a = PRH.get(st - 3)
+            return None if a is None else np.maximum(2 * m[w] - a[w], 0)
+        return m[w]
+    if g == 6:
+        m = PRH.get(st)
+        return None if m is None else m[w]
+    if g == 12:
+        a, b = PRH.get(st - 6), PRH.get(st)
+        return None if a is None or b is None else (a[w] + b[w]) / 2
+    return None
+
+
+for w, lst, arr in ((0, STEPS, out["gfs"]["pr"]), (1, WSTEPS, wout["gfs"]["pr"])):
+    for i in range(1, len(lst)):
+        m = pr_mean(lst[i], lst[i - 1], w)
+        if m is not None:
+            arr[i] = m
+        else:
+            log("GFS pluie : moyenne indisponible à +%d h, valeur instantanée gardée" % lst[i])
 for W_ in (out, wout):
   for m in W_:  # nébulosité en % (ECMWF peut être en fraction 0-1) ; GFS peut manquer à +0
     cl = W_[m]["cloud"]
