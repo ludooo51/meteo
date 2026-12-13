@@ -25,3 +25,6 @@
 1. Lire le premier VERIF.md produit par Actions ; ajuster si besoin. Monde : prévision détaillée au point (Open-Meteo depuis le téléphone).
 2. Ensembles ECMWF ENS / GEFS : fourchettes et probabilités à 7-14 jours.
 3. Radar : déplacement par zones (pas un seul vecteur) si besoin. 4. Fiabilité mesurée. 5. Plus beau (fond de carte). 6. Alléger data.json.
+
+- Carte plein écran 15 jours : bouton `#cmopen` → overlay `#cm` (IIFE avant `init();` dans site/index.html), Mercator, couches 850 hPa/Sol 2 m/Pluie, isobares via `isoCompute(m,s)`, courbe 15 j, curseur 75 échéances.
+- Pluie GFS : moyenne sur la période (PRATE « ave fcst »), plus l'instantané ×durée (bug du 18 déc.). Voir `build_data.py`.
