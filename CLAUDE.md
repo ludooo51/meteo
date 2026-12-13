@@ -28,3 +28,4 @@
 
 - Carte plein écran 15 jours : bouton `#cmopen` → overlay `#cm` (IIFE avant `init();` dans site/index.html), Mercator, couches 850 hPa/Sol 2 m/Pluie, isobares via `isoCompute(m,s)`, courbe 15 j, curseur 75 échéances.
 - Pluie GFS : moyenne sur la période (PRATE « ave fcst »), plus l'instantané ×durée (bug du 18 déc.). Voir `build_data.py`.
+- `site/casino/` : Casino du Nouvel An (Blackjack + roulette 3D). `index.html` = table sur la télé, `m.html` = manette téléphone (QR code, salle), synchro Supabase Realtime (projet casino-nouvel-an, broadcast + presence, clé anon publique).
