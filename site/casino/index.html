@@ -642,7 +642,7 @@ function roomList(){$('#rlist').innerHTML=S.pl.length?S.pl.map((p,i)=>`<div clas
 function showRoom(){const url=phoneUrl();$('#rcode').textContent=NET.code;$('#rurl').textContent=url;
  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:7,margin:2,scalable:true})}catch(e){$('#qr').textContent='QR code indisponible : tapez l\'adresse ci-dessous.'}
  roomList();$('#room').hidden=false}
-function openRoom(fresh){if(!window.supabase){say('Le mode téléphones a besoin d\'internet.');return}
+function openRoom(fresh){if(!window.supabase){say('Le mode téléphones ne marche que depuis le site en ligne, avec internet.');return}
  if(!canSwitch()){say('Attendez la fin du coup.');return}
  let code='';try{code=localStorage.getItem('bj-room')||''}catch(e){}
  if(fresh||!code){code=WORDS[Math.random()*WORDS.length|0]+(10+Math.random()*90|0);try{localStorage.setItem('bj-room',code)}catch(e){}}
