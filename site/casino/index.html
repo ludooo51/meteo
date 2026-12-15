@@ -110,6 +110,8 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .tabs{display:flex;gap:4px;background:rgba(0,0,0,.35);border:1px solid rgba(230,187,92,.45);border-radius:999px;padding:4px}
 .tabs a{color:var(--ink);text-decoration:none;font-weight:800;padding:0 18px;border-radius:999px;min-height:40px;display:flex;align-items:center}
 .tabs a.on{background:linear-gradient(#f8dc8f,#d9a441);color:#1a1206}
+.game{display:flex;gap:10px;width:100%}.game button{flex:1;min-height:64px;font-size:20px}.game button.on{background:linear-gradient(#f8dc8f,#d9a441);color:#1a1206}
+.tabs a{font-size:18px;min-height:46px}
 .tabs a:focus-visible{outline:3px solid #fff}
 #rbar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(#1c1013,#0b0708);border-top:1px solid var(--gold);box-shadow:0 -10px 30px rgba(0,0,0,.6);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
 #bar[hidden],#rbar[hidden]{display:none}
@@ -149,7 +151,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 
 
 </style></head><body>
-<header><h1>Casino</h1><span>du Nouvel An</span><div class="tabs"><a href="#blackjack" data-v="bj" class="on">Blackjack</a><a href="#roulette" data-v="rl">Roulette</a></div>
+<header><h1>Casino</h1><span>du Nouvel An</span><div class="tabs"><a href="#blackjack" data-v="bj" class="on">♠ Blackjack</a><a href="#roulette" data-v="rl">◎ Roulette</a></div>
 <nav><select id="vsel" aria-label="Voix du croupier"></select><button class="ghost" data-a="voice" id="bv">Voix</button><button class="ghost" data-a="snd" id="bs">Son</button><button class="main" data-a="room" id="broom">Téléphones</button><button class="ghost" data-a="setup">Joueurs</button></nav></header>
 <div id="bjv"><div class="rail"><main id="table">
 <div id="stage"></div>
@@ -205,12 +207,12 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 </ul></details>
 </div>
 <footer id="rbar" hidden></footer>
-<div id="setup" class="modal" hidden><form id="sf"><h2>La table</h2><p>Nombre de joueurs</p>
+<div id="setup" class="modal" hidden><form id="sf"><h2>La table</h2><p>Choisissez le jeu</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><p>Nombre de joueurs</p>
 <div class="seg" id="seg"><button type="button" data-a="n" data-v="1">1</button><button type="button" data-a="n" data-v="2">2</button><button type="button" data-a="n" data-v="3">3</button><button type="button" data-a="n" data-v="4">4</button></div>
 <div id="names"><div class="prow" id="r0"><span class="av pv" id="pv0"></span><input id="n0" maxlength="14" aria-label="Prénom joueur 1"><select id="g0" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h0" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k0" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r1"><span class="av pv" id="pv1"></span><input id="n1" maxlength="14" aria-label="Prénom joueur 2"><select id="g1" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h1" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k1" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r2"><span class="av pv" id="pv2"></span><input id="n2" maxlength="14" aria-label="Prénom joueur 3"><select id="g2" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h2" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k2" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r3"><span class="av pv" id="pv3"></span><input id="n3" maxlength="14" aria-label="Prénom joueur 4"><select id="g3" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h3" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k3" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div></div>
 <label>Cave de départ par joueur (50 € max) <select id="cave"><option>10</option><option>20</option><option>30</option><option selected>50</option></select></label>
 <button class="main" type="button" data-a="party">Mode soirée : chacun joue sur son téléphone</button><button class="ghost" type="submit">Jouer sur cet écran</button><button class="ghost" type="button" id="resume" data-a="resume" hidden>Reprendre la partie en cours</button></form></div>
-<div id="room" class="modal" hidden><div class="rbox"><h2>Rejoignez la table</h2><p>Chacun scanne ce code avec l'appareil photo de son téléphone.</p><div id="qr"></div><p class="code">Salle <b id="rcode"></b></p><p class="url" id="rurl"></p><div id="rlist"></div><div class="row"><button class="ghost" data-a="roomnew">Nouvelle salle</button><button class="main" data-a="roomclose">C'est parti</button></div></div></div>
+<div id="room" class="modal" hidden><div class="rbox"><h2>Rejoignez la table</h2><p>Chacun scanne ce code avec l'appareil photo de son téléphone.</p><div id="qr"></div><p class="code">Salle <b id="rcode"></b></p><p class="url" id="rurl"></p><div id="rlist"></div><p>Jeu sur la télé (les téléphones suivent)</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><div class="row"><button class="ghost" data-a="roomnew">Nouvelle salle</button><button class="main" data-a="roomclose">C'est parti</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -349,7 +351,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case'setup':if(!S.busy&&!RL.spin&&(S.ph==='bet'||S.ph==='end'||S.ph==='setup'))openSetup();else say('Attendez la fin du coup pour changer de joueurs.');break;
  case'n':setN(+b.dataset.v);break;
  case'resume':startGame(true);if(S.pl.some(p=>p.id))openRoom(false);break;
- case'room':openRoom(false);break;case'party':S.start=+$('#cave').value;$('#setup').hidden=true;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'kick':kick(+b.dataset.i);break;
+ case'room':openRoom(false);break;case'game':if(b.dataset.v!==VIEW){if(!canSwitch())say('Attendez la fin du coup.');else location.hash=b.dataset.v==='rl'?'#roulette':'#blackjack'}break;case'party':S.start=+$('#cave').value;$('#setup').hidden=true;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'kick':kick(+b.dataset.i);break;
  default:rlAct(a,b)}});
 document.addEventListener('keydown',e=>{if(!$('#setup').hidden||e.target.closest('input,select,button'))return;if(VIEW==='rl'){if(e.key===' '){e.preventDefault();rlSpin()}return}const k=e.key.toLowerCase();
  const m={c:'hit',r:'stand',d:'dbl',s:'split'};
@@ -614,7 +616,7 @@ function route(){const v=location.hash==='#roulette'?'rl':'bj';if(v===VIEW)retur
  if(v==='rl'){for(const p of S.pl){p.bank+=p.bet;p.bet=0}if(S.ph==='end')newRound()}
  else{for(const b of RL.bets)if(S.pl[b.p])S.pl[b.p].bank+=b.a;RL.bets=[];rlClearRes()}
  $('#bjv').hidden=$('#bar').hidden=v!=='bj';$('#rlv').hidden=$('#rbar').hidden=v!=='rl';
- document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ document.querySelectorAll('.tabs a,.game button').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  try{speechSynthesis.cancel()}catch(e){}
  if(v==='rl'){initRoulette();if(RL.sel>=S.pl.length)RL.sel=0;rlRender();say('Bienvenue à la roulette. Faites vos jeux, mesdames et messieurs.')}else{render();say('Faites vos jeux, mesdames et messieurs.')}
  save()}
