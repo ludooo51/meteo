@@ -146,6 +146,13 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 #race .rk{position:relative;background:rgba(255,255,255,.07);border-radius:999px;padding:2px 10px 4px;overflow:hidden}#race .rk i{font-style:normal;color:var(--gold);margin-right:4px;font-weight:800}#race .rk em{font-style:normal;font-weight:800}
 #race .rk u{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}#race button{min-height:32px;font-size:13px;margin-left:auto}
 .gold{color:var(--gold)}
+.gauge{position:relative;display:block;width:100%;min-width:110px;height:16px;margin-top:5px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(230,187,92,.6);overflow:hidden}
+.gauge u{position:absolute;inset:0 auto 0 0;width:var(--b);background:linear-gradient(90deg,#9c6b1e,#e6bb5c 60%,#fff1c1);animation:gfill 1.4s cubic-bezier(.2,.8,.3,1)}
+@keyframes gfill{from{width:var(--a)}to{width:var(--b)}}
+.gauge em{position:relative;display:block;text-align:center;font:800 11px/14px Outfit,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.gauge.hot{box-shadow:0 0 10px rgba(230,187,92,.7)}.gauge.hot u{animation:gfill 1.4s cubic-bezier(.2,.8,.3,1),gshine 1.6s ease-in-out infinite alternate}
+@keyframes gshine{to{filter:brightness(1.35)}}.gauge.full u{background:linear-gradient(90deg,#1f9a55,#7be0a0)}
+@media(prefers-reduced-motion:reduce){.gauge u{animation:none!important}}
 #soiree .rbox,#win .rbox{text-align:left;align-items:stretch}#soiree textarea{width:100%;min-height:140px;font:600 16px Outfit,sans-serif;border-radius:14px;border:2px solid var(--gold);background:#0f1712;color:var(--ink);padding:10px}
 #soiree .two{display:flex;gap:10px}#soiree .two label{flex:1}#soiree input,#soiree select{width:100%}
 .lb{margin:0;padding-left:26px}.lb li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.1)}.lb li span{margin-left:auto;font-weight:800}.lb li small{color:#cfe6d6;width:110px;text-align:right}
@@ -281,7 +288,7 @@ function seatH(p,i){const act=S.turn&&S.turn.p===i,out=S.ph!=='bet'&&!p.hands.le
  <div class="chips">${CH.map(v=>`<button class="chip c${v}" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Miser ${v}" ${p.bank<v?'disabled':''}>${v}</button>`).join('')}</div>
  <div class="row"><button class="ghost" data-a="clr" data-i="${i}" ${p.bet?'':'disabled'}>Effacer</button>${p.bank+p.bet<1?`<button data-a="rebuy" data-i="${i}">Recave +${fmt(startPts())}</button>`:''}</div>`}
  else inner=p.hands.map((h,j)=>handH(h,act&&S.turn.h===j)).join('')+(p.ins?`<div class="ins">Assurance ${fmt(p.ins)} pts${p.insNet!=null?(p.insNet>0?' → +'+fmt(p.insNet):' → perdue'):''}</div>`:'')+(out?'<div class="ins">Ne joue pas ce coup</div>':'');
- return`<div class="seat${act?' on':''}${out?' out':''}"><div class="who"><span class="av ${moodOf(p,i)}">${avatar(p,moodOf(p,i))}</span><div class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span>${stTxt(p)}</div></div>${inner}</div>`}
+ return`<div class="seat${act?' on':''}${out?' out':''}"><div class="who"><span class="av ${moodOf(p,i)}">${avatar(p,moodOf(p,i))}</span><div class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span>${stTxt(p)}${gauge(p)}</div></div>${inner}</div>`}
 function cur(){const p=S.pl[S.turn.p];return{p,h:p.hands[S.turn.h]}}
 function barH(){
  if(S.ph==='bet')return`<button class="ghost" data-a="same">Même mise</button><button class="main" data-a="deal" ${S.pl.some(p=>p.bet>0)?'':'disabled'}>Distribuer</button>`;
@@ -518,7 +525,7 @@ const hcls=n=>n===0?'g':RED.has(n)?'r':'b';
 function rlDesc(n){return n===0?'Zéro !':`Le ${n}. ${RED.has(n)?'Rouge':'Noir'}, ${n%2?'impair':'pair'} et ${n<=18?'manque':'passe'}.`}
 function rlRender(){if(VIEW!=='rl')return;const win=RL.res;
  $('#rplayers').innerHTML=S.pl.map((p,i)=>{const st=RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0),n=RL.net?RL.net[i]:null,mood=n==null?(i===RL.sel?'think':''):n>0?(n>=30?'bj':'win'):n<0?'lose':'';
-  return`<button class="rp${i===RL.sel?' sel':''}" data-a="rsel" data-i="${i}" style="--c:${PCOL[i]}"><span class="av ${mood}">${avatar(p,mood)}</span><span class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span><small>${n!=null?(n>0?'Gagne +'+fmt(n)+' pts':n<0?'Perd '+fmt(-n)+' pts':'Récupère sa mise'):st?'Mise '+fmt(st)+' pts':'Pas de mise'}</small>${stTxt(p)}</span><i class="pc" style="--c:${PCOL[i]}"></i></button>`}).join('');
+  return`<button class="rp${i===RL.sel?' sel':''}" data-a="rsel" data-i="${i}" style="--c:${PCOL[i]}"><span class="av ${mood}">${avatar(p,mood)}</span><span class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span><small>${n!=null?(n>0?'Gagne +'+fmt(n)+' pts':n<0?'Perd '+fmt(-n)+' pts':'Récupère sa mise'):st?'Mise '+fmt(st)+' pts':'Pas de mise'}</small>${stTxt(p)}${gauge(p)}</span><i class="pc" style="--c:${PCOL[i]}"></i></button>`}).join('');
  $('#layout').innerHTML=CELLS.map(c=>{const by={};for(const b of RL.bets)if(b.k===c.k)by[b.p]=(by[b.p]||0)+b.a;const hit=win!=null&&payout(c.k,win)>=2?' hit':'';
   return`<button class="cell ${c.cl}${hit}" data-a="rbet" data-k="${c.k}" style="--h:${c.h};--v:${c.v}" ${RL.spin?'disabled':''} aria-label="Miser sur ${c.t}"><span>${c.k==='red'||c.k==='black'?'<i class="dia"></i>':c.t}</span>${Object.keys(by).length?`<em>${Object.entries(by).map(([p,a])=>`<i class="pc" style="--c:${PCOL[p]}">${fmt(a)}</i>`).join('')}</em>`:''}</button>`}).join('');
  $('#rhist').innerHTML=RL.hist.map(n=>`<i class="h ${hcls(n)}">${n}</i>`).join('');
@@ -734,7 +741,7 @@ function bkOpen(){if(!SO||!window.supabase)return;const code=SO.bank?SO.code:SO.
  ch.subscribe(s=>{if(s==='SUBSCRIBED'){if(SO.bank)bkPublish();else bkSend('bhello',{})}})}
 function bkSet(name,pts){if(!BK.st)return;if(SO&&SO.bank)bankApply({name,pts});else{bkSend('bset',{name,pts});BK.st.g[name]&&(BK.st.g[name].pts=pts)}}
 function idle(){return VIEW==='bj'?(S.ph==='bet'||S.ph==='end')&&!S.busy:!RL.spin}
-function bkSync(){if(!BK.st||!idle())return;S.pl.forEach((p,i)=>{if(!p.guest)return;const pts=p.bank+(S.ph==='bet'?p.bet:0)+RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0);if(BK.sent[p.guest]!==pts){BK.sent[p.guest]=pts;bkSet(p.guest,pts)}})}
+function bkSync(){if(!BK.st||!idle())return;let chg=0;S.pl.forEach((p,i)=>{if(!p.guest)return;const pts=p.bank+(S.ph==='bet'?p.bet:0)+RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0);if(BK.sent[p.guest]!==pts){BK.sent[p.guest]=pts;bkSet(p.guest,pts);chg=1}});if(chg)setTimeout(()=>{if(VIEW==='rl')rlRender();else render()},0)}
 function bkReceived(){const st=BK.st;if(!st)return;
  if(BK.round&&st.round>BK.round)BK.pend=true;BK.round=st.round;applyReset();
  if(BK.nwin<0)BK.nwin=st.win.length;else if(st.win.length>BK.nwin){BK.nwin=st.win.length;showWin(st.win[st.win.length-1])}
@@ -742,6 +749,9 @@ function bkReceived(){const st=BK.st;if(!st)return;
 function applyReset(){if(!BK.pend||!idle()||!BK.st)return;BK.pend=false;const s=BK.st.start;
  S.pl.forEach((p,i)=>{if(!p.guest)return;p.bet=0;p.bank=s;BK.sent[p.guest]=s});RL.bets=RL.bets.filter(b=>!S.pl[b.p]||!S.pl[b.p].guest);
  say(`Nouvelle manche ! Tout le monde repart à ${s} points. Premier à ${BK.st.target} points gagne.`);save();refreshAll()}
+const GL={};
+function gauge(p){if(!BK.st||!p.guest)return'';const t=BK.st.target,v=BK.sent[p.guest]!=null?BK.sent[p.guest]:p.bank,b=Math.max(0,Math.min(100,v/t*100)),a=GL[p.guest]!=null?GL[p.guest]:b;GL[p.guest]=b;
+ return`<span class="gauge${b>=80?' hot':''}${b>=100?' full':''}" style="--a:${a}%;--b:${b}%" title="${fmt(v)} / ${fmt(t)} points"><u></u><em>${fmt(v)} / ${fmt(t)}</em></span>`}
 function ranking(){if(!BK.st)return[];return Object.entries(BK.st.g).map(([n,g])=>({n,pts:g.pts,rb:g.rb||0,seat:BK.st.seat&&BK.st.seat[n]})).sort((a,b)=>b.pts-a.pts||a.n.localeCompare(b.n))}
 function raceBar(){const el=$('#race');if(!BK.st){el.hidden=true;return}el.hidden=false;const r=ranking(),t=BK.st.target,w=BK.st.win.find(x=>x.round===BK.st.round);
  el.innerHTML=`<b>Manche ${BK.st.round}</b><span class="goal">${w?`🎁 ${esc(w.name)} a gagné`:`Premier à ${fmt(t)} pts`}</span>${r.slice(0,6).map((x,k)=>`<span class="rk"><i>${k+1}</i>${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${Math.min(100,x.pts/t*100)}%"></u></span>`).join('')}<button class="ghost" data-a="soiree">Classement</button>`}
