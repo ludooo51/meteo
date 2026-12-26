@@ -161,11 +161,11 @@ function connect(){if(!window.supabase){wait('Pas de connexion internet.');retur
   if(!ST&&Date.now()-t0>8000&&scr!=='play'&&want)wait('La table n\'est pas ouverte. Vérifiez le code sur la télé.');
   if(ST&&Date.now()-last>10000&&scr!=='wait')wait('Connexion perdue avec la table… nouvelle tentative.');},2500)}
 function hello(){send('hello',{});if(want)send('join',{id:me.id,name:me.name,g:me.g,hair:me.hair,skin:me.skin})}
-function race(p){const r=ST.race;if(!r)return'';const won=r.won.includes(p.name),k=r.top.findIndex(x=>x[0]===p.name);const pct=Math.min(100,p.bank/r.target*100);
- return`<div class="race${won?' won':''}"><div>${won?'<b>🎁 Cadeau gagné !</b> Vous jouez maintenant pour le plaisir.':`<b>Objectif ${fmt(r.target)} pts</b> = un cadeau${k>=0?` · vous êtes <b>${k+1}<sup>${k?'e':'er'}</sup></b> / ${r.top.length}`:''}`}</div><i><u style="width:${pct}%"></u></i>${r.top.length?`<small>En tête : ${r.top.slice(0,3).map(x=>esc(x[0])+' '+fmt(x[1])).join(' · ')}</small>`:''}</div>`}
+function race(p){const r=ST.race;if(!r)return'';const k=r.top.findIndex(x=>x[0]===p.name),gifts=k>=0?r.top[k][2]||0:0,t=gifts>=2?0:gifts?r.target2:r.target,pct=t?Math.min(100,p.bank/t*100):100;
+ return`<div class="race${gifts>=2?' won':''}"><div>${gifts>=2?'<b>🎁🎁 Deux cadeaux gagnés !</b> Vous jouez maintenant pour le plaisir.':`<b>${gifts?'🎁 1 cadeau · ':''}Prochain cadeau à ${fmt(t)} pts</b>${k>=0?` · vous êtes <b>${k+1}<sup>${k?'e':'er'}</sup></b> / ${r.top.length}`:''}`}</div><i><u style="width:${pct}%"></u></i>${r.top.length?`<small>En tête : ${r.top.slice(0,3).map(x=>esc(x[0])+' '+fmt(x[1])).join(' · ')}</small>`:''}</div>`}
 let nwin=-1;
 function party(p){if(nwin<0){nwin=ST.nwin;return}if(ST.nwin>nwin){nwin=ST.nwin;if(ST.lastwin===p.name){if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
- const d=document.createElement('div');d.className='prize';d.innerHTML=`<div><div class="gift">🎁</div><p>${fmt(ST.race?ST.race.target:500)} points !</p><p>À toi de chercher ton cadeau,</p><b>${esc(p.name)} !</b><p class="hunt">Tire un indice !</p><button class="main">Super !</button></div>`;
+ const d=document.createElement('div');d.className='prize';d.innerHTML=`<div><div class="gift">🎁</div><p>${fmt(p.bank)} points !</p><p>À toi de chercher ton cadeau,</p><b>${esc(p.name)} !</b><p class="hunt">Tire un indice !</p><button class="main">Super !</button></div>`;
  for(let k=0;k<60;k++){const c=document.createElement('i');c.style.cssText=`left:${Math.random()*100}%;background:${['#e6bb5c','#fff1c1','#c8102e','#fff','#5aa9ff'][k%5]};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s`;d.appendChild(c)}
  d.onclick=e=>{if(e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)}}}
 function head(p){const others=ST.pl.filter(q=>q.id!==p.id);
@@ -186,7 +186,7 @@ function bj(p,i){let h='';const myTurn=ST.ph==='play'&&ST.turn&&ST.turn.p===i&&!
   <div class="row"><button class="ghost" data-a="clr" ${p.bet&&open?'':'disabled'}>Effacer</button><button class="ghost" data-a="same" ${p.last&&open?'':'disabled'}>Même mise${p.last?' ('+fmt(p.last)+' pts)':''}</button></div>
   ${p.bank+p.bet<1?`<div class="row" style="margin-top:8px"><button data-a="rebuy">Recave +${fmt(ST.start)} pts</button></div>`:''}
   <button class="${p.ready?'on':'main'} ready" data-a="ready" ${p.bet?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button>
-  <p class="hint">${ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}. Le croupier lance la partie quand tout le monde est là et prêt.`:'La donne commence quand tout le monde est prêt.'}</p>`}
+  <p class="hint">${ST.need&&ST.pl.length<ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}. Le croupier lance la partie quand tout le monde est là et prêt.`:'La donne commence quand tout le monde est prêt.'}</p>`}
  else{h=dealer+(p.hands.length?p.hands.map((x,j)=>`<div class="hand${ST.turn&&ST.turn.p===i&&ST.turn.h===j&&ST.ph==='play'?' on':''} ${x.k}"><div class="cards">${x.c.map(cardH).join('')}</div><span class="tot">${x.t}</span> · ${fmt(x.bet)} pts${x.dbl?' (doublé)':''}${x.res?`<span class="res">${x.res}${x.net>0?' +'+fmt(x.net)+' pts':x.net<0?' '+fmt(x.net)+' pts':''}</span>`:''}</div>`).join(''):'<p class="hint">Vous ne jouez pas ce coup.</p>')
   +(p.ins?`<p class="center">Assurance ${fmt(p.ins)} pts${p.insNet!=null?(p.insNet>0?' → +'+fmt(p.insNet)+' pts':' → perdue'):''}</p>`:'');
   if(ST.ph==='ins'&&ST.insP===i){const hb=p.hands[0]?p.hands[0].bet/2:0;h+=`<p class="big">Assurance ?</p><p class="center">Le croupier montre un As. Assurer pour ${fmt(hb)} pts ?</p><div class="act"><button class="main" data-a="ins" data-y="1">Oui</button><button data-a="ins" data-y="">Non</button></div>`}
@@ -206,7 +206,7 @@ function rl(p,i){const mine={};for(const[k,a]of p.rb)mine[k]=(mine[k]||0)+a;cons
  <div class="chips">${CH.map(v=>`<button class="chip c${v}${chip===v?' sel':''}" data-a="chip" data-v="${v}">${v}</button>`).join('')}</div>${lay}
  <div class="row"><button class="ghost" data-a="rundo" ${tot&&!spin&&!p.ready?'':'disabled'}>Annuler</button><button class="ghost" data-a="rclr" ${tot&&!spin&&!p.ready?'':'disabled'}>Effacer</button><button class="ghost" data-a="rre" ${p.rlast&&!tot&&!spin?'':'disabled'}>Rejouer</button></div>
  ${p.bank<1&&!tot?`<div class="row" style="margin-top:8px"><button data-a="rrebuy">Recave +${fmt(ST.start)} pts</button></div>`:''}
- <button class="${p.ready?'on':'main'} ready" data-a="rready" ${tot&&!spin?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button><p class="hint">${ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}.`:'La bille est lancée quand tout le monde est prêt.'}</p></div>${leaveB(p)}`}
+ <button class="${p.ready?'on':'main'} ready" data-a="rready" ${tot&&!spin?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button><p class="hint">${ST.need&&ST.pl.length<ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}.`:'La bille est lancée quand tout le monde est prêt.'}</p></div>${leaveB(p)}`}
 function leaveB(p){return`<p class="center"><button class="ghost small" data-a="leave">Quitter la table</button></p>`}
 function click(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='chip'){chip=+b.dataset.v;view();return}
