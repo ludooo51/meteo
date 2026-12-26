@@ -56,6 +56,9 @@ label{display:block;font-weight:600;margin:12px 0 6px;color:#e9dfc8}
 .hist .r{background:#a8101c}.hist .b{background:#151515}.hist .g{background:#0b7a3b}
 .center{text-align:center}.small{min-height:40px;font-size:14px}
 .names{display:flex;flex-wrap:wrap;gap:8px}.names button{min-height:46px}
+.prize{position:fixed;inset:0;z-index:9;background:rgba(10,4,6,.92);display:grid;place-items:center;text-align:center;overflow:hidden;padding:20px}.prize>div{position:relative;z-index:1}.prize .gift{font-size:90px;line-height:1;animation:hunt .8s ease-in-out infinite alternate}.prize p{margin:4px 0;font-size:20px}.prize b{display:block;font:400 48px/1.1 Limelight,serif;color:var(--gold);margin:4px 0}.prize .hunt{font:400 34px Limelight,serif;color:#fff1c1;margin:14px 0 22px;animation:hunt 1s ease-in-out infinite alternate}.prize button{min-width:200px}
+.prize i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear infinite}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}@keyframes hunt{to{transform:scale(1.08)}}
+.race.won{background:rgba(31,154,85,.35)}
 .race{background:rgba(0,0,0,.3);border-radius:14px;padding:8px 12px;margin-top:10px;font-size:14px}.race b{color:var(--gold)}.race i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin:6px 0;overflow:hidden}.race u{display:block;height:100%;background:var(--gold)}.race small{color:#cfe6d6}.hint{color:#cfc6b2;font-size:14px;text-align:center}
 .pv{display:flex;justify-content:center;margin:8px 0}.pv .av{width:110px;height:110px}
 .swatch{display:flex;gap:8px;flex-wrap:wrap}.swatch button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%}.swatch button.on{outline:3px solid #fff;outline-offset:2px}
@@ -158,12 +161,17 @@ function connect(){if(!window.supabase){wait('Pas de connexion internet.');retur
   if(!ST&&Date.now()-t0>8000&&scr!=='play'&&want)wait('La table n\'est pas ouverte. Vérifiez le code sur la télé.');
   if(ST&&Date.now()-last>10000&&scr!=='wait')wait('Connexion perdue avec la table… nouvelle tentative.');},2500)}
 function hello(){send('hello',{});if(want)send('join',{id:me.id,name:me.name,g:me.g,hair:me.hair,skin:me.skin})}
-function race(p){const r=ST.race;if(!r)return'';const k=r.top.findIndex(x=>x[0]===p.name);const pct=Math.min(100,p.bank/r.target*100);
- return`<div class="race"><div><b>Manche ${r.round}</b> · ${r.win?'🎁 '+esc(r.win)+' a gagné':'objectif '+fmt(r.target)+' pts'}${k>=0?` · vous êtes <b>${k+1}<sup>${k?'e':'er'}</sup></b> / ${r.top.length}`:''}</div><i><u style="width:${pct}%"></u></i>${r.top.length?`<small>En tête : ${r.top.slice(0,3).map(x=>esc(x[0])+' '+fmt(x[1])).join(' · ')}</small>`:''}</div>`}
+function race(p){const r=ST.race;if(!r)return'';const won=r.won.includes(p.name),k=r.top.findIndex(x=>x[0]===p.name);const pct=Math.min(100,p.bank/r.target*100);
+ return`<div class="race${won?' won':''}"><div>${won?'<b>🎁 Cadeau gagné !</b> Vous jouez maintenant pour le plaisir.':`<b>Objectif ${fmt(r.target)} pts</b> = un cadeau${k>=0?` · vous êtes <b>${k+1}<sup>${k?'e':'er'}</sup></b> / ${r.top.length}`:''}`}</div><i><u style="width:${pct}%"></u></i>${r.top.length?`<small>En tête : ${r.top.slice(0,3).map(x=>esc(x[0])+' '+fmt(x[1])).join(' · ')}</small>`:''}</div>`}
+let nwin=-1;
+function party(p){if(nwin<0){nwin=ST.nwin;return}if(ST.nwin>nwin){nwin=ST.nwin;if(ST.lastwin===p.name){if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
+ const d=document.createElement('div');d.className='prize';d.innerHTML=`<div><div class="gift">🎁</div><p>${fmt(ST.race?ST.race.target:500)} points !</p><p>À toi de chercher ton cadeau,</p><b>${esc(p.name)} !</b><p class="hunt">Tire un indice !</p><button class="main">Super !</button></div>`;
+ for(let k=0;k<60;k++){const c=document.createElement('i');c.style.cssText=`left:${Math.random()*100}%;background:${['#e6bb5c','#fff1c1','#c8102e','#fff','#5aa9ff'][k%5]};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s`;d.appendChild(c)}
+ d.onclick=e=>{if(e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)}}}
 function head(p){const others=ST.pl.filter(q=>q.id!==p.id);
  return`<div class="me"><span class="av">${avatar(p,'')}</span><div><b>${esc(p.name)}</b><span class="bank">${fmt(p.bank)} pts</span></div></div>
  ${race(p)}<p class="msg">${esc(ST.msg||'')}</p>${others.length?`<div class="others">${others.map(q=>`<span class="${q.ready?'ok':''}">${esc(q.name)} · ${fmt(q.bank)} pts${q.ready?' ✓':''}</span>`).join('')}</div>`:''}`}
-function view(){if(!ST)return;const i=ST.pl.findIndex(p=>p.id===me.id);
+function view(){if(!ST)return;const i=ST.pl.findIndex(p=>p.id===me.id);if(i>=0)party(ST.pl[i]);
  if(i>=0&&!want){want=true}
  if(!want){if(scr==='profile'&&JSON.stringify(ST.guests||null)!==Gs)profile($('#err')&&$('#err').textContent);return}
  if(i<0){if(scr==='play'){want=false;profile();return}wait(ST.pl.length>=4?'La table est complète (4 joueurs).':'Installation à la table…');return}
@@ -178,7 +186,7 @@ function bj(p,i){let h='';const myTurn=ST.ph==='play'&&ST.turn&&ST.turn.p===i&&!
   <div class="row"><button class="ghost" data-a="clr" ${p.bet&&open?'':'disabled'}>Effacer</button><button class="ghost" data-a="same" ${p.last&&open?'':'disabled'}>Même mise${p.last?' ('+fmt(p.last)+' pts)':''}</button></div>
   ${p.bank+p.bet<1?`<div class="row" style="margin-top:8px"><button data-a="rebuy">Recave +${fmt(ST.start)} pts</button></div>`:''}
   <button class="${p.ready?'on':'main'} ready" data-a="ready" ${p.bet?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button>
-  <p class="hint">La donne commence quand tout le monde est prêt.</p>`}
+  <p class="hint">${ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}. Le croupier lance la partie quand tout le monde est là et prêt.`:'La donne commence quand tout le monde est prêt.'}</p>`}
  else{h=dealer+(p.hands.length?p.hands.map((x,j)=>`<div class="hand${ST.turn&&ST.turn.p===i&&ST.turn.h===j&&ST.ph==='play'?' on':''} ${x.k}"><div class="cards">${x.c.map(cardH).join('')}</div><span class="tot">${x.t}</span> · ${fmt(x.bet)} pts${x.dbl?' (doublé)':''}${x.res?`<span class="res">${x.res}${x.net>0?' +'+fmt(x.net)+' pts':x.net<0?' '+fmt(x.net)+' pts':''}</span>`:''}</div>`).join(''):'<p class="hint">Vous ne jouez pas ce coup.</p>')
   +(p.ins?`<p class="center">Assurance ${fmt(p.ins)} pts${p.insNet!=null?(p.insNet>0?' → +'+fmt(p.insNet)+' pts':' → perdue'):''}</p>`:'');
   if(ST.ph==='ins'&&ST.insP===i){const hb=p.hands[0]?p.hands[0].bet/2:0;h+=`<p class="big">Assurance ?</p><p class="center">Le croupier montre un As. Assurer pour ${fmt(hb)} pts ?</p><div class="act"><button class="main" data-a="ins" data-y="1">Oui</button><button data-a="ins" data-y="">Non</button></div>`}
@@ -198,7 +206,7 @@ function rl(p,i){const mine={};for(const[k,a]of p.rb)mine[k]=(mine[k]||0)+a;cons
  <div class="chips">${CH.map(v=>`<button class="chip c${v}${chip===v?' sel':''}" data-a="chip" data-v="${v}">${v}</button>`).join('')}</div>${lay}
  <div class="row"><button class="ghost" data-a="rundo" ${tot&&!spin&&!p.ready?'':'disabled'}>Annuler</button><button class="ghost" data-a="rclr" ${tot&&!spin&&!p.ready?'':'disabled'}>Effacer</button><button class="ghost" data-a="rre" ${p.rlast&&!tot&&!spin?'':'disabled'}>Rejouer</button></div>
  ${p.bank<1&&!tot?`<div class="row" style="margin-top:8px"><button data-a="rrebuy">Recave +${fmt(ST.start)} pts</button></div>`:''}
- <button class="${p.ready?'on':'main'} ready" data-a="rready" ${tot&&!spin?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button><p class="hint">La bille est lancée quand tout le monde est prêt.</p></div>${leaveB(p)}`}
+ <button class="${p.ready?'on':'main'} ready" data-a="rready" ${tot&&!spin?'':'disabled'}>${p.ready?'Prêt ✓ (toucher pour modifier)':'Je suis prêt'}</button><p class="hint">${ST.need?`En attente des joueurs : ${ST.pl.length} sur ${ST.need}.`:'La bille est lancée quand tout le monde est prêt.'}</p></div>${leaveB(p)}`}
 function leaveB(p){return`<p class="center"><button class="ghost small" data-a="leave">Quitter la table</button></p>`}
 function click(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='chip'){chip=+b.dataset.v;view();return}
