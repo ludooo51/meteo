@@ -150,6 +150,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .gauge u{position:absolute;inset:0 auto 0 0;width:var(--b);background:linear-gradient(90deg,#9c6b1e,#e6bb5c 60%,#fff1c1);animation:gfill 1.4s cubic-bezier(.2,.8,.3,1)}
 @keyframes gfill{from{width:var(--a)}to{width:var(--b)}}
 .gauge em{position:relative;display:block;text-align:center;font:800 12px/18px Outfit,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+#win .rbox{position:relative;z-index:1;background:radial-gradient(ellipse at 50% 30%,rgba(40,14,18,.94),rgba(14,6,8,.9));border:3px solid var(--gold);border-radius:30px;padding:26px 48px 30px;width:auto;max-width:min(760px,94vw);box-shadow:0 0 0 2px #2b150b,0 0 70px rgba(230,187,92,.45)}#win .gift{font-size:110px}#wtxt{font-size:22px;margin:6px 0 0}#wname{font-size:72px!important}
 #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#win .rbox{position:relative}#win .hunt{font:400 40px/1.1 Limelight,serif;color:#fff1c1;margin:6px 0 4px;animation:hunt 1s ease-in-out infinite alternate}@keyframes hunt{to{transform:scale(1.07);color:var(--gold)}}
 .gauge.hot{box-shadow:0 0 10px rgba(230,187,92,.7)}.gauge.hot u{animation:gfill 1.4s cubic-bezier(.2,.8,.3,1),gshine 1.6s ease-in-out infinite alternate}
 @keyframes gshine{to{filter:brightness(1.35)}}.gauge.full u{background:linear-gradient(90deg,#1f9a55,#7be0a0)}
@@ -803,6 +804,7 @@ setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.
 
 const sv=load();if(sv){S.voice=sv.voice!==false;S.vname=sv.vname||'';S.snd=sv.snd!==false;if(sv.start)$('#cave').value=String(sv.start)}
 hdr();render();openSetup();init3d();fillVoices();route();
+if(/[?&]demo=cadeau/.test(location.search)){$('#setup').hidden=true;const two=/cadeau2/.test(location.search);setTimeout(()=>showWin({name:'Morgan',pts:two?1540:520,n:two?2:1}),1800)}
 $('#vsel').addEventListener('change',e=>{S.vname=e.target.value;save();fillVoices();try{speechSynthesis.cancel()}catch(x){}speak('Bonsoir, et bienvenue à ma table.')});
 }
 </script>

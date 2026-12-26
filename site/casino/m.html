@@ -164,10 +164,11 @@ function hello(){send('hello',{});if(want)send('join',{id:me.id,name:me.name,g:m
 function race(p){const r=ST.race;if(!r)return'';const k=r.top.findIndex(x=>x[0]===p.name),gifts=k>=0?r.top[k][2]||0:0,t=gifts>=2?0:gifts?r.target2:r.target,pct=t?Math.min(100,p.bank/t*100):100;
  return`<div class="race${gifts>=2?' won':''}"><div>${gifts>=2?'<b>🎁🎁 Deux cadeaux gagnés !</b> Vous jouez maintenant pour le plaisir.':`<b>${gifts?'🎁 1 cadeau · ':''}Prochain cadeau à ${fmt(t)} pts</b>${k>=0?` · vous êtes <b>${k+1}<sup>${k?'e':'er'}</sup></b> / ${r.top.length}`:''}`}</div><i><u style="width:${pct}%"></u></i>${r.top.length?`<small>En tête : ${r.top.slice(0,3).map(x=>esc(x[0])+' '+fmt(x[1])).join(' · ')}</small>`:''}</div>`}
 let nwin=-1;
-function party(p){if(nwin<0){nwin=ST.nwin;return}if(ST.nwin>nwin){nwin=ST.nwin;if(ST.lastwin===p.name){if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
- const d=document.createElement('div');d.className='prize';d.innerHTML=`<div><div class="gift">🎁</div><p>${fmt(p.bank)} points !</p><p>À toi de chercher ton cadeau,</p><b>${esc(p.name)} !</b><p class="hunt">Tire un indice !</p><button class="main">Super !</button></div>`;
+function party(p){if(nwin<0){nwin=ST.nwin;return}if(ST.nwin>nwin){nwin=ST.nwin;if(ST.lastwin===p.name)prize(p.name,p.bank)}}
+function prize(name,pts){{if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);
+ const d=document.createElement('div');d.className='prize';d.innerHTML=`<div><div class="gift">🎁</div><p>${fmt(pts)} points !</p><p>À toi de chercher ton cadeau,</p><b>${esc(name)} !</b><p class="hunt">Tire un indice !</p><button class="main">Super !</button></div>`;
  for(let k=0;k<60;k++){const c=document.createElement('i');c.style.cssText=`left:${Math.random()*100}%;background:${['#e6bb5c','#fff1c1','#c8102e','#fff','#5aa9ff'][k%5]};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s`;d.appendChild(c)}
- d.onclick=e=>{if(e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)}}}
+ d.onclick=e=>{if(e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)}}
 function head(p){const others=ST.pl.filter(q=>q.id!==p.id);
  return`<div class="me"><span class="av">${avatar(p,'')}</span><div><b>${esc(p.name)}</b><span class="bank">${fmt(p.bank)} pts</span></div></div>
  ${race(p)}<p class="msg">${esc(ST.msg||'')}</p>${others.length?`<div class="others">${others.map(q=>`<span class="${q.ready?'ok':''}">${esc(q.name)} · ${fmt(q.bank)} pts${q.ready?' ✓':''}</span>`).join('')}</div>`:''}`}
@@ -215,6 +216,6 @@ function click(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)r
  if(a==='ins'){act('ins',{y:!!b.dataset.y});return}
  act(a)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ch)hello()});
-if(code)connect();profile();
+if(/[?&]demo=cadeau/.test(location.search)){profile();setTimeout(()=>prize('Morgan',520),800)}else{if(code)connect();profile();}
 }
 </script></body></html>
