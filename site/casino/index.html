@@ -49,7 +49,7 @@ nav select{min-height:40px;width:auto;max-width:210px;font-size:14px;border:2px 
 .mid small{font-size:.5em}
 .back{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(230,187,92,.45) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(230,187,92,.45) 6px 7px),radial-gradient(circle,#b01a33,#6e0c1b);border:4px solid #fffdf8;box-shadow:inset 0 0 0 2px #e6bb5c,0 6px 14px rgba(0,0,0,.45)}
 #seats .hid .card.back{border-width:2px;border-radius:5px}
-.new{animation:deal .75s cubic-bezier(.2,.8,.3,1) both}
+.new{animation:deal 1s cubic-bezier(.25,.7,.3,1) .3s both}
 @keyframes deal{from{transform:translate(38vw,-45vh) rotate(-30deg);opacity:0}}
 .flip{animation:flip .7s ease both}
 @keyframes flip{from{transform:rotateY(90deg)}}
@@ -282,7 +282,7 @@ const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10',
 const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let shoe=[],cut=0,uid=0,ac=null,N=4;const D3={talk:0,deal:0,bk:2,b0:-9,gk:1,sx:0,sy:0};const DEALMS=950,CARDMS=1050;
+let shoe=[],cut=0,uid=0,ac=null,N=4;const D3={talk:0,deal:0,bk:2,b0:-9,gk:1,sx:0,sy:0};const DEALMS=1350,CARDMS=1700;
 const S={pl:[],d:[],ph:'setup',turn:null,busy:false,voice:true,snd:true,start:50,reshuffle:true,insP:null,ask:null,last:[]};
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
@@ -307,7 +307,7 @@ const VX={ix:new Map(),q:[],src:null,an:null,buf:null,on:false};
 const vkey=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
 const vsplit=t=>t.match(/[^.!?…:]+[.!?…:]*/g)||[];
 function vxAdd(u){const n=new DataView(u.buffer,u.byteOffset,4).getUint32(0,true),ix=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));for(const[k,o,l]of ix)VX.ix.set(k,u.subarray(4+n+o,4+n+o+l))}
-async function vxLoad(){try{const r=await fetch('voice.bin');if(r.ok){vxAdd(new Uint8Array(await r.arrayBuffer()));VX.on=true}}catch(e){}vxPerso()}
+async function vxLoad(){fxLoad();try{const r=await fetch('voice.bin');if(r.ok){vxAdd(new Uint8Array(await r.arrayBuffer()));VX.on=true}}catch(e){}vxPerso()}
 async function vxPerso(){if(!PERSO||VX.perso||!window.crypto||!crypto.subtle)return;try{const r=await fetch('voice-p.bin');if(!r.ok)return;const u=new Uint8Array(await r.arrayBuffer());
   const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(PERSO.lines))),key=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
   vxAdd(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));VX.perso=true}catch(e){console.warn('voix des invités indisponible',e)}}
@@ -323,8 +323,13 @@ function speak(t){if(!S.voice)return;if(useClips()){const o=vsegs(t);if(o.length
  try{const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='fr-FR';u.rate=VOX&&/natural|online|neural/i.test(VOX.name)?1.02:.95;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 let tt;function say(t){S.msg=t;pushState();document.querySelectorAll('.say').forEach(e=>e.textContent=t);speak(t);const c=$('#croup');c.classList.add('talk');clearTimeout(tt);const du=Math.min(3500,Math.max(800,t.length*65));D3.talk=performance.now()+du;tt=setTimeout(()=>c.classList.remove('talk'),du)}
 function gest(){const c=$('#croup');c.classList.remove('deal');void c.offsetWidth;c.classList.add('deal');D3.deal=performance.now()}
-function snd(type){if(type!=='chip')gest();if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.07|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
- const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type=type==='chip'?'bandpass':'highpass';f.frequency.value=type==='chip'?3400:1600;const g=ac.createGain();g.gain.value=type==='chip'?1.2:.45;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+// Vrais bruits de cartes et de jetons (sfx.bin) : Kenney « Casino Audio », domaine public (CC0).
+const FX={};
+async function fxLoad(){try{const r=await fetch('sfx.bin');if(!r.ok)return;const u=new Uint8Array(await r.arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),a=audio();
+ for(const[k,o,l]of JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))))a.decodeAudioData(u.slice(4+n+o,4+n+o+l).buffer,b=>(FX[k]=FX[k]||[]).push(b),()=>{})}catch(e){}}
+function fx(k,at,v){const L=FX[k];if(!L||!S.snd)return;try{const a=audio(),s=a.createBufferSource(),g=a.createGain();let i=Math.random()*L.length|0;if(L.length>1&&i===L.last)i=(i+1)%L.length;L.last=i;
+ s.buffer=L[i];s.playbackRate.value=.94+Math.random()*.1;g.gain.value=v*(.85+Math.random()*.3);s.connect(g);g.connect(a.destination);s.start(a.currentTime+at)}catch(e){}}
+function snd(type){if(type==='chip')return fx('chip',0,.6);if(type==='shuffle')return fx('shuffle',.2,.9);if(type==='win')return;gest();if(type==='flip')return fx('place',.12,.75);fx('slide',.3,.8);fx('place',.95,.5)}
 
 function cardH(c){const cl=(c.seen?'':' new')+(c.flip?' flip':'');if(!c.up)return`<div class="card back${cl}"></div>`;
  const red=c.s==='♥'||c.s==='♦',face='JQK'.includes(c.r);
@@ -356,7 +361,7 @@ function hdr(){$('#bv').textContent='Voix : '+(S.voice?'oui':'non');$('#bs').tex
 
 async function deal(){if(S.busy||S.ph!=='bet')return;const act=S.pl.filter(p=>p.bet>0);if(!act.length)return;S.busy=true;
  hush();
- if(S.reshuffle){S.ph='shuffle';newShoe();say('Mélange d\'un nouveau sabot de six jeux.');render();await wait(1600)}
+ if(S.reshuffle){S.ph='shuffle';newShoe();say('Mélange d\'un nouveau sabot de six jeux.');snd('shuffle');render();await wait(3300)}
  S.last=S.pl.map(p=>p.bet);
  for(const p of S.pl){p.hands=p.bet>0?[{cards:[],bet:p.bet}]:[];p.bet=0;p.ins=0;p.insNet=null}
  S.d=[];S.ph='deal';say('Les jeux sont faits. Rien ne va plus !');render();await wait(2300);
@@ -367,7 +372,7 @@ async function deal(){if(S.busy||S.ph!=='bet')return;const act=S.pl.filter(p=>p.
    const y=await new Promise(r=>S.ask=r);S.busy=true;if(y){p.ins=h.bet/2;p.bank-=p.ins;snd('chip')}}
   S.insP=null}
  if(val(up.r)===10||up.r==='A'){S.ph='peek';render();say('Le croupier vérifie sa carte…');await wait(1200);
-  if(score(S.d,true).t===21){S.d[1].up=true;S.d[1].flip=true;snd();render();say('Blackjack de la banque !');await wait(1300);return settle()}
+  if(score(S.d,true).t===21){S.d[1].up=true;S.d[1].flip=true;snd('flip');render();say('Blackjack de la banque !');await wait(1300);return settle()}
   say(act.some(p=>p.ins)?'Pas de Blackjack. L\'assurance est perdue.':'Pas de Blackjack.');await wait(900)}
  S.ph='play';advance()}
 
@@ -380,18 +385,18 @@ async function advance(){S.busy=true;
   S.busy=false;render();say(`${pl.name}${pl.hands.length>1?', main '+(j+1):''}, ${pl.id?'c\'est à vous !':`vous avez ${t}.`}`);return}}
  S.turn=null;dealerPlay()}
 async function bustCheck(p,h){const t=score(h.cards).t;if(t>21){h.res='Brûlé';h.k='lose';h.net=-h.bet;h.done=true;const pv=score(h.cards.slice(0,-1)).t;say(pv>=17&&h.cards.length>2?quip('greedy',p,{t,prev:pv}):quip('bust',p,{t}));render();await wait(2600);return true}return false}
-async function hit(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();S.busy=true;h.cards.push(draw());snd();render();await wait(900);
+async function hit(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();S.busy=true;h.cards.push(draw());snd();render();await wait(1500);
  if(await bustCheck(p,h))return advance();if(score(h.cards).t===21){h.done=true;return advance()}S.busy=false;render()}
 function stand(){if(S.busy||S.ph!=='play')return;cur().h.done=true;advance()}
 async function dbl(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();if(h.cards.length!==2||p.bank<h.bet)return;S.busy=true;
- p.bank-=h.bet;h.bet*=2;h.dbl=true;snd('chip');say(`${p.name} double.`);h.cards.push(draw());snd();render();await wait(1200);
+ p.bank-=h.bet;h.bet*=2;h.dbl=true;snd('chip');say(`${p.name} double.`);h.cards.push(draw());snd();render();await wait(1700);
  await bustCheck(p,h);h.done=true;advance()}
 function split(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();if(h.cards.length!==2||val(h.cards[0].r)!==val(h.cards[1].r)||p.bank<h.bet||p.hands.length>=4)return;
  const c=h.cards.pop(),nh={cards:[c],bet:h.bet,split:true};h.split=true;if(c.r==='A')h.sa=nh.sa=true;p.bank-=h.bet;p.hands.splice(S.turn.h+1,0,nh);snd('chip');say(`${p.name} sépare.`);advance()}
 
-async function dealerPlay(){S.ph='dealer';S.busy=true;S.d[1].up=true;S.d[1].flip=true;snd();render();say(`La banque a ${score(S.d).t}.`);await wait(1900);
+async function dealerPlay(){S.ph='dealer';S.busy=true;S.d[1].up=true;S.d[1].flip=true;snd('flip');render();say(`La banque a ${score(S.d).t}.`);await wait(1900);
  const live=S.pl.some(p=>p.hands.some(h=>score(h.cards).t<=21&&!bj(h)));
- if(live)while(score(S.d).t<17){S.d.push(draw());snd();render();await wait(1600)}
+ if(live)while(score(S.d).t<17){S.d.push(draw());snd();render();await wait(2100)}
  const t=score(S.d).t;say(t>21?fill(pick(GEN.dbust),{t}):live?`La banque reste à ${t}.`:`La banque a ${t}.`);await wait(700);settle()}
 function settle(){const d=score(S.d,true).t,dbj=S.d.length===2&&d===21;
  for(const p of S.pl){if(p.ins){p.insNet=dbj?p.ins*2:-p.ins;if(dbj)p.bank+=p.ins*3}
@@ -817,7 +822,7 @@ function showWin(w){if(!w)return;$('#wtxt').textContent=`${w.n===2?'Deuxième ca
 function fireworks(ms){const cv=$('#fw'),x=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const end=performance.now()+ms,P=[],R=[],C=['#e6bb5c','#fff1c1','#ff4d6d','#ffffff','#5aa9ff','#7be0a0','#ff9f1c'];
  cancelAnimationFrame(fireworks.raf);let last=0;
  const fit=()=>{cv.width=innerWidth;cv.height=innerHeight};fit();
- const boom=(px,py)=>{const c=C[Math.random()*C.length|0],c2=C[Math.random()*C.length|0],n=70+Math.random()*50|0;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,v=2+Math.random()*4.5;P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:k%3?c:c2})}try{snd('chip')}catch(e){}};
+ const boom=(px,py)=>{const c=C[Math.random()*C.length|0],c2=C[Math.random()*C.length|0],n=70+Math.random()*50|0;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,v=2+Math.random()*4.5;P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:k%3?c:c2})}fx('chip',0,.35)};
  const step=t=>{if(t-last>420&&t<end){last=t;R.push({x:cv.width*(.15+Math.random()*.7),y:cv.height,vy:-(cv.height*.012+Math.random()*4),tx:cv.height*(.15+Math.random()*.3)})}
   x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,cv.width,cv.height);x.globalCompositeOperation='lighter';
   for(let k=R.length-1;k>=0;k--){const r=R[k];r.y+=r.vy;r.vy*=.985;x.fillStyle='#fff1c1';x.fillRect(r.x-1.5,r.y,3,8);if(r.y<=r.tx||r.vy>-1.5){boom(r.x,r.y);R.splice(k,1)}}
@@ -902,7 +907,7 @@ function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&
 try{history.pushState({casino:1},'');addEventListener('popstate',()=>{goBack();history.pushState({casino:1},'')})}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&goBack())e.preventDefault()});
 vxLoad();
-window.CASINO={S,D3,RL,NET,BK,VX,r:render,say,vsegs,gageAsk};setInterval(pushState,3000);
+window.CASINO={S,D3,FX,snd,RL,NET,BK,VX,r:render,say,vsegs,gageAsk};setInterval(pushState,3000);
 setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.pl[S.turn.p];if(p&&p.id&&p.online===false){p.off=(p.off||0)+1;if(p.off>=4){p.off=0;say(`${p.name} n'est plus connecté : il reste.`);stand()}}}
  else if(S.ph==='ins'&&S.insP&&S.insP.id&&S.insP.online===false&&S.ask){const f=S.ask;S.ask=null;f(false)}},2000);
 
