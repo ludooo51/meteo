@@ -48,9 +48,10 @@ nav select{min-height:40px;width:auto;max-width:210px;font-size:14px;border:2px 
 .mid.face{inset:20% 16%;border:1.5px solid #c9a24a;border-radius:4px;background:linear-gradient(#fff8e6,#f1dfb0);font:400 calc(var(--cw)*.4) Limelight,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.95}
 .mid small{font-size:.5em}
 .back{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(230,187,92,.45) 6px 7px),repeating-linear-gradient(-45deg,transparent 0 6px,rgba(230,187,92,.45) 6px 7px),radial-gradient(circle,#b01a33,#6e0c1b);border:4px solid #fffdf8;box-shadow:inset 0 0 0 2px #e6bb5c,0 6px 14px rgba(0,0,0,.45)}
-.new{animation:deal .36s cubic-bezier(.2,.8,.3,1) both}
+#seats .hid .card.back{border-width:2px;border-radius:5px}
+.new{animation:deal .75s cubic-bezier(.2,.8,.3,1) both}
 @keyframes deal{from{transform:translate(38vw,-45vh) rotate(-30deg);opacity:0}}
-.flip{animation:flip .4s ease both}
+.flip{animation:flip .7s ease both}
 @keyframes flip{from{transform:rotateY(90deg)}}
 #seats{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;padding:6px 5% 9%}
 .seat{background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.12));border:1px solid rgba(230,187,92,.35);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;transition:box-shadow .3s,border-color .3s,opacity .3s}
@@ -171,6 +172,25 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 #rlist{display:flex;flex-direction:column;gap:6px;width:100%}.rpl{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px 6px 4px 4px;text-align:left}.rpl .av{width:44px;height:44px}.rpl small{color:#cfe6d6;margin-left:auto}.rpl button{min-height:36px;font-size:13px;padding:0 12px}
 
 
+.pot{position:relative;display:block;width:var(--pw,230px);margin:0 auto}.pot svg{display:block;width:100%;overflow:visible}.pot .sh1{animation:potsh 3.6s ease-in-out infinite;transform-origin:120px 250px;transform-box:view-box}.pot .pk{animation:potpk .9s ease-in-out infinite alternate}.pot .pk:nth-child(2n){animation-duration:1.15s;animation-delay:-.5s}.pot .up{animation:potup 3.6s cubic-bezier(.3,1.2,.5,1) infinite;transform-origin:120px 120px;transform-box:view-box}
+@keyframes potsh{0%,24%,100%{transform:rotate(0)}4%,12%,20%{transform:rotate(-5deg)}8%,16%{transform:rotate(5deg)}}@keyframes potpk{to{transform:translateY(-7px)}}@keyframes potup{0%,22%{transform:translateY(70px) scale(.5) rotate(-20deg);opacity:0}30%{opacity:1}45%,88%{transform:translateY(0) scale(1) rotate(0);opacity:1}100%{transform:translateY(-26px) scale(1.05);opacity:0}}
+#gage,#win{--pw:min(230px,36vh)}#gage .rbox,#win .rbox{padding:2vh 44px 2.6vh!important;gap:.6vh!important}#gage .row,#win .row{margin-top:1vh}#gname,#wname{font-size:min(68px,11vh)!important;line-height:1.05!important}#gtxt,#win .hunt{font-size:min(32px,5.4vh)!important;margin:.4vh 0!important}
+@media(min-width:800px) and (min-aspect-ratio:4/3){
+body{--cw:9.6vh;padding-bottom:56px}body.tel{padding-bottom:0}
+header{padding:.8vh 16px;gap:4px 12px;flex-wrap:nowrap;max-width:none}h1{font-size:5.4vh}header>span{display:none}
+nav{flex-wrap:nowrap;gap:6px}nav button,nav select{min-height:0;height:max(30px,5.6vh);font-size:max(12px,2.3vh);padding:0 10px;white-space:nowrap}nav select{max-width:130px}.tabs a{white-space:nowrap}
+#race{max-width:none;margin:0 12px .6vh;padding:2px 12px;gap:2px 10px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:max(12px,2.3vh)}#race button{min-height:0;height:max(24px,4.4vh);margin-left:auto}
+.rail{max-width:none;margin:0 8px;padding:0 8px 8px;border-radius:20px}#table{border-radius:16px;padding-top:0}
+.d3 #stage{height:44vh;margin-top:0}.d3 #dealer{margin-top:-13.5vh;padding-top:0;row-gap:0;position:relative;z-index:1}
+#dhand{min-height:calc(var(--cw)*1.4);padding:0}.d3 #dealer{flex-flow:row wrap;justify-content:center;column-gap:14px}#say{flex:1 0 100%}.tabs a{padding-top:.5vh!important;padding-bottom:.5vh!important;font-size:max(14px,2.8vh)!important}.sh{display:none}.seat .meta{line-height:1.1}.shoe{display:none}#arc{display:none}#say{font-size:max(15px,3vh);line-height:1.25;min-height:1.25em;display:grid;place-items:center;padding:0 16px}
+.lab{font-size:max(13px,2.5vh);background:rgba(0,0,0,.5);border-radius:99px;padding:0 12px}
+#seats{padding:0 1.2% 1.4vh;gap:8px}.seat{padding:.8vh 8px;gap:.4vh;border-radius:14px}.seat .av{width:8.6vh;height:8.6vh}.who b{font-size:max(14px,2.8vh)}.nm{flex:1;line-height:1.15}.nm span{font-size:max(12px,2.3vh)}.gauge{height:max(14px,2.6vh);margin-top:2px}
+.seat .cards{min-height:calc(var(--cw)*1.4);padding:0}.spot{width:13vh;height:13vh;font-size:max(12px,2.4vh)}.tel .seat .chips,.tel .seat .row,.tel #bar,.tel .keys{display:none}
+.chip{width:40px;height:40px;font-size:12px}
+.tel #rbar{display:none}.tel .rframe{padding:6px;border-radius:18px;max-width:none;margin:0 8px}.tel #rstage{height:38vh}.tel .rsay{margin:.4vh 16px;font-size:max(15px,2.9vh);line-height:1.2;min-height:1.2em}.tel #rplayers{gap:6px;flex-wrap:nowrap}.tel .rp{padding:2px 10px 2px 3px;gap:6px;line-height:1.1;font-size:max(12px,2.3vh)}.tel .rp .av{width:7vh;height:7vh}.tel .rp small{font-size:max(11px,2vh)}.tel .rp .gauge{min-width:90px;margin-top:1px}.tel #layout{grid-template-rows:repeat(3,4.7vh) 4.2vh 4.2vh;margin:.6vh auto 0;padding:4px;border-width:4px;border-radius:12px}.tel .cell{font-size:max(12px,2.6vh)}.tel .dia{height:14px}
+.gauge,.gauge *{line-height:max(14px,2.6vh)!important;font-size:max(11px,2vh)!important}
+.tabs a{min-height:0!important}.tel #stage{height:52vh!important}.tel #dhand{--cw:12.5vh}.tel #dealer{margin-top:-18vh}.tel .seat{flex-flow:row wrap;align-items:center;min-height:19vh}.tel .seat .hand{width:auto;flex:1 1 0;flex-direction:row;justify-content:center;gap:8px;--cw:6.4vh;padding:2px 4px}.tel .seat .meta{flex-flow:column;gap:1px;font-size:max(12px,2.3vh)}.tel .hand .stack{display:none}.tel .gauge{min-width:0}.tel .spot{width:11vh;height:11vh}
+#bar{padding:5px}#bar button{min-height:40px}.keys{display:none}}
 </style></head><body>
 <header><h1>Casino</h1><span>du Nouvel An</span><div class="tabs"><a href="#blackjack" data-v="bj" class="on">♠ Blackjack</a><a href="#roulette" data-v="rl">◎ Roulette</a></div>
 <nav><select id="vsel" aria-label="Voix du croupier"></select><button class="ghost" data-a="voice" id="bv">Voix</button><button class="ghost" data-a="snd" id="bs">Son</button><button class="ghost" data-a="soiree">Invités</button><button class="main" data-a="room" id="broom">Téléphones</button><button class="ghost" data-a="setup">Joueurs</button></nav></header>
@@ -234,16 +254,16 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 <div id="names"><div class="prow" id="r0"><span class="av pv" id="pv0"></span><input id="n0" maxlength="14" aria-label="Prénom joueur 1"><select id="g0" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h0" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k0" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r1"><span class="av pv" id="pv1"></span><input id="n1" maxlength="14" aria-label="Prénom joueur 2"><select id="g1" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h1" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k1" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r2"><span class="av pv" id="pv2"></span><input id="n2" maxlength="14" aria-label="Prénom joueur 3"><select id="g2" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h2" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k2" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div><div class="prow" id="r3"><span class="av pv" id="pv3"></span><input id="n3" maxlength="14" aria-label="Prénom joueur 4"><select id="g3" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select><select id="h3" aria-label="Cheveux"><option value="0">Bruns</option><option value="1">Châtains</option><option value="2">Blonds</option><option value="3">Roux</option><option value="4">Noirs</option><option value="5">Gris</option></select><select id="k3" aria-label="Teint"><option value="0">Peau claire</option><option value="1">Peau mate</option><option value="2">Peau hâlée</option><option value="3">Peau foncée</option></select></div></div>
 <label>Cave de départ par joueur (50 pts max) <select id="cave"><option>10</option><option>20</option><option>30</option><option selected>50</option></select></label>
 <button class="main" type="button" data-a="party">Mode soirée : chacun joue sur son téléphone</button><button class="ghost" type="submit">Jouer sur cet écran</button><button class="ghost" type="button" id="resume" data-a="resume" hidden>Reprendre la partie en cours</button></form></div>
-<div id="soiree" class="modal" hidden><div class="rbox"><h2>La soirée : course aux points</h2><p>Les joueurs créent leur profil en scannant le QR code. Cadeaux à 500 puis 1500 points : deux au maximum par joueur. Un joueur qui revient reprend ses points.</p>
+<div id="soiree" class="modal" hidden><div class="rbox"><h2>La soirée : course aux points</h2><p>Les joueurs créent leur profil en scannant le QR code. Cadeaux à 350 puis 1000 points : deux au maximum par joueur. Un joueur qui revient reprend ses points.</p>
 <label>Cette télé <select id="somode"><option value="bank">tient la banque des points (télé principale)</option><option value="link">se relie à la banque d'une autre télé</option></select></label>
-<div id="sobank"><div class="two"><label>Points au départ <input id="sostart" type="number" min="1" value="50"></label><label>1er cadeau à <input id="sotarget" type="number" min="2" value="500"></label><label>2e cadeau à <input id="sotarget2" type="number" min="3" value="1500"></label></div>
+<div id="sobank"><div class="two"><label>Points au départ <input id="sostart" type="number" min="1" value="50"></label><label>1er cadeau à <input id="sotarget" type="number" min="2" value="350"></label><label>2e cadeau à <input id="sotarget2" type="number" min="3" value="1000"></label></div>
 <div class="row"><button class="main" data-a="sosave">Enregistrer les réglages</button></div></div>
 <label>Mot de passe du croupier blagueur <input id="sopw" type="password" autocomplete="off" placeholder="mot de passe"></label><div class="row"><button class="ghost" data-a="sopw">Activer les blagues personnalisées</button></div><p id="sopws" class="gold"></p>
 <div id="solinkbox" hidden><label>Code de la banque (4 chiffres, affiché sur la télé principale)<input id="solink" inputmode="numeric" maxlength="4"></label><div class="row"><button class="main" data-a="solink">Relier</button></div></div>
 <p id="somsg" class="gold"></p><div id="solist"></div>
 <div class="row"><button class="ghost" data-a="soend">Effacer la soirée</button><button class="main" data-a="soclose">Fermer</button></div></div></div>
-<div id="gage" class="modal" hidden><div class="rbox"><div class="gift">🎭</div><p class="gk">Plus de jetons ! Le gage de</p><div id="gname"></div><p id="gtxt"></p><p class="gsub">Gage réussi = <b id="gpts">50</b> points</p><div class="row"><button class="main" data-a="gok">Gage réussi ✓</button><button class="ghost" id="gnew" data-a="gnew">Autre gage</button></div></div></div>
-<div id="win" class="modal" hidden><canvas id="fw"></canvas><div class="rbox"><div class="gift">🎁</div><p id="wtxt"></p><div id="wname"></div><p class="hunt">Tire un indice !</p><div class="row"><button class="main" data-a="wclose">Fermer</button></div></div></div>
+<div id="gage" class="modal" hidden><div class="rbox"><div id="gpot"></div><p class="gk">Plus de jetons !</p><div id="gname"></div><p id="gtxt">va tirer un papier dans le pot à gages !</p><p class="gsub">Gage réussi = <b id="gpts">50</b> points pour repartir</p><div class="row"><button class="main" data-a="gok">Gage réussi ✓</button></div></div></div>
+<div id="win" class="modal" hidden><canvas id="fw"></canvas><div class="rbox"><div id="wpot"></div><p id="wtxt"></p><div id="wname"></div><p class="hunt">va tirer un papier dans le pot à cadeaux !</p><div class="row"><button class="main" data-a="wclose">Fermer</button></div></div></div>
 <div id="room" class="modal" hidden><div class="rbox"><h2>Rejoignez la table</h2><p>Chacun scanne ce code avec l'appareil photo de son téléphone.</p><div id="qr"></div><p class="code">Salle <b id="rcode"></b></p><p class="url" id="rurl"></p><div id="rlist"></div><p>Jeu sur la télé (les téléphones suivent)</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><div class="row"><button class="ghost" data-a="roomback">← Retour</button><button class="ghost" data-a="soiree">Invités</button><button class="ghost" data-a="roomnew">Nouvelle salle</button><button class="main" data-a="roomclose">C'est parti</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -255,7 +275,7 @@ const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10',
 const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(n);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let shoe=[],cut=0,uid=0,ac=null,N=4;const D3={talk:0,deal:0};
+let shoe=[],cut=0,uid=0,ac=null,N=4;const D3={talk:0,deal:0,bk:2,b0:-9,gk:1,sx:0,sy:0};const DEALMS=950,CARDMS=1050;
 const S={pl:[],d:[],ph:'setup',turn:null,busy:false,voice:true,snd:true,start:50,reshuffle:true,insP:null,ask:null,last:[]};
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
@@ -275,7 +295,25 @@ function voices(){try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v
 const vscore=v=>(/natural|neural|online/i.test(v.name)?100:0)+(/premium|enhanced|amélior/i.test(v.name)?60:0)+(/google/i.test(v.name)?40:0)+(/fr-FR/i.test(v.lang)?10:0)+(/henri|thomas|paul|r[eé]my|nicolas|daniel/i.test(v.name)?5:0);
 function fillVoices(){const vs=voices().sort((a,b)=>vscore(b)-vscore(a)),sel=$('#vsel');sel.innerHTML='<option value="">Voix : automatique</option>'+vs.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/^(Microsoft|Google) /,'').replace(/ - .*/,''))}</option>`).join('');sel.value=vs.some(v=>v.name===S.vname)?S.vname:'';VOX=vs.find(v=>v.name===sel.value)||vs[0]||null}
 try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
-function speak(t){if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='fr-FR';u.rate=VOX&&/natural|online|neural/i.test(VOX.name)?1.02:.95;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+// Voix enregistrée (voice.bin) : sert quand le navigateur n'a pas de voix française (TV Bro). voice-p.bin = prénoms et blagues, chiffré.
+const VX={ix:new Map(),q:[],src:null,an:null,buf:null,on:false};
+const vkey=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const vsplit=t=>t.match(/[^.!?…:]+[.!?…:]*/g)||[];
+function vxAdd(u){const n=new DataView(u.buffer,u.byteOffset,4).getUint32(0,true),ix=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));for(const[k,o,l]of ix)VX.ix.set(k,u.subarray(4+n+o,4+n+o+l))}
+async function vxLoad(){try{const r=await fetch('voice.bin');if(r.ok){vxAdd(new Uint8Array(await r.arrayBuffer()));VX.on=true}}catch(e){}vxPerso()}
+async function vxPerso(){if(!PERSO||VX.perso||!window.crypto||!crypto.subtle)return;try{const r=await fetch('voice-p.bin');if(!r.ok)return;const u=new Uint8Array(await r.arrayBuffer());
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(PERSO.lines))),key=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);
+  vxAdd(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));VX.perso=true}catch(e){console.warn('voix des invités indisponible',e)}}
+function vsegs(t){t=t.replace(/ avec [\d\s,]+ points?(?=\.)/,'');for(const p of S.pl){const w=who(p),n=w&&VX.perso?w.n:'champion';if(p.name&&n!==p.name)t=t.split(p.name).join(n)}
+ const o=[];for(const s of vsplit(t)){const k=vkey(s);if(!k)continue;if(VX.ix.has(k))o.push(k);else for(const c of s.split(',')){const q=vkey(c);if(q&&VX.ix.has(q))o.push(q)}}return o}
+function hush(){try{speechSynthesis.cancel()}catch(e){}VX.q=[];if(VX.src){try{VX.src.stop()}catch(e){}VX.src=null}}
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!VX.an){VX.an=ac.createAnalyser();VX.an.fftSize=512;VX.buf=new Uint8Array(512);VX.an.connect(ac.destination)}return ac}
+const useClips=()=>VX.on&&!voices().length;
+function vxNext(){if(VX.src||!VX.q.length)return;const it=VX.q[0],k=it.shift();if(!it.length)VX.q.shift();if(!k)return vxNext();const a=audio(),tok=VX.src={stop(){}};
+ a.decodeAudioData(VX.ix.get(k).slice().buffer,b=>{if(VX.src!==tok)return;const s=a.createBufferSource();s.buffer=b;s.connect(VX.an);VX.src=s;D3.talk=performance.now()+b.duration*1000;s.onended=()=>{if(VX.src===s){VX.src=null;vxNext()}};s.start()},()=>{if(VX.src===tok){VX.src=null;vxNext()}})}
+function voxLevel(){if(!VX.src||!VX.an)return null;VX.an.getByteTimeDomainData(VX.buf);let m=0;for(const v of VX.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/70)}
+function speak(t){if(!S.voice)return;if(useClips()){const o=vsegs(t);if(o.length){while(VX.q.length>1)VX.q.splice(1,1);VX.q.push(o);vxNext()}return}
+ try{const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='fr-FR';u.rate=VOX&&/natural|online|neural/i.test(VOX.name)?1.02:.95;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 let tt;function say(t){S.msg=t;pushState();document.querySelectorAll('.say').forEach(e=>e.textContent=t);speak(t);const c=$('#croup');c.classList.add('talk');clearTimeout(tt);const du=Math.min(3500,Math.max(800,t.length*65));D3.talk=performance.now()+du;tt=setTimeout(()=>c.classList.remove('talk'),du)}
 function gest(){const c=$('#croup');c.classList.remove('deal');void c.offsetWidth;c.classList.add('deal');D3.deal=performance.now()}
 function snd(type){if(type!=='chip')gest();if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.07|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
@@ -285,13 +323,14 @@ function cardH(c){const cl=(c.seen?'':' new')+(c.flip?' flip':'');if(!c.up)retur
  const red=c.s==='♥'||c.s==='♦',face='JQK'.includes(c.r);
  return`<div class="card${red?' red':''}${cl}"><span class="tl">${c.r}<br>${c.s}</span><span class="mid${face?' face':''}">${face?c.r+'<small>'+c.s+'</small>':c.s}</span><span class="br">${c.r}<br>${c.s}</span></div>`}
 function chipsH(a){const o=[];let r=a;for(const v of[10,5,2,1])while(r>=v&&o.length<7){o.push(v);r-=v}return`<i class="stack">${o.map((v,k)=>`<i class="mini c${v}" style="--k:${k}"></i>`).join('')}</i>`}
-function handH(h,on){const t=score(h.cards).t;
- return`<div class="hand${on?' on':''}${h.k?' '+h.k:''}"><div class="cards">${h.cards.map(cardH).join('')}</div><div class="meta"><span class="tot${t>21?' bust':''}">${totalTxt(h.cards)}</span><span>${chipsH(h.bet)} ${fmt(h.bet)} pts${h.dbl?' (doublé)':''}</span>${h.res?`<span class="res">${h.res}${h.net>0?' +'+fmt(h.net):h.net<0?' '+fmt(h.net):''}</span>`:''}</div></div>`}
+// joueur au téléphone : ses cartes restent secrètes sur la télé
+function handH(h,on,hid){const t=score(h.cards).t;
+ return`<div class="hand${on?' on':''}${h.k?' '+h.k:''}"><div class="cards${hid?' hid':''}">${h.cards.map(c=>cardH(hid?{...c,up:false,flip:false}:c)).join('')}</div><div class="meta">${hid?'':`<span class="tot${t>21?' bust':''}">${totalTxt(h.cards)}</span>`}<span>${chipsH(h.bet)} ${fmt(h.bet)} pts${h.dbl?' (doublé)':''}</span>${h.res?`<span class="res">${h.res}${h.net>0?' +'+fmt(h.net):h.net<0?' '+fmt(h.net):''}</span>`:''}</div></div>`}
 function seatH(p,i){const act=S.turn&&S.turn.p===i,out=S.ph!=='bet'&&!p.hands.length;let inner='';
  if(S.ph==='bet'){inner=`<div class="spot">${p.bet?chipsH(p.bet):''}<span>${p.bet?fmt(p.bet)+' pts':'Misez'}</span></div>
  <div class="chips">${CH.map(v=>`<button class="chip c${v}" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Miser ${v}" ${p.bank<v?'disabled':''}>${v}</button>`).join('')}</div>
  <div class="row"><button class="ghost" data-a="clr" data-i="${i}" ${p.bet?'':'disabled'}>Effacer</button>${p.bank+p.bet<1?`<button data-a="rebuy" data-i="${i}">🎭 Gage pour +${fmt(startPts())}</button>`:''}</div>`}
- else inner=p.hands.map((h,j)=>handH(h,act&&S.turn.h===j)).join('')+(p.ins?`<div class="ins">Assurance ${fmt(p.ins)} pts${p.insNet!=null?(p.insNet>0?' → +'+fmt(p.insNet):' → perdue'):''}</div>`:'')+(out?'<div class="ins">Ne joue pas ce coup</div>':'');
+ else inner=p.hands.map((h,j)=>handH(h,act&&S.turn.h===j,!!p.id)).join('')+(p.ins?`<div class="ins">Assurance ${fmt(p.ins)} pts${p.insNet!=null?(p.insNet>0?' → +'+fmt(p.insNet):' → perdue'):''}</div>`:'')+(out?'<div class="ins">Ne joue pas ce coup</div>':'');
  return`<div class="seat${act?' on':''}${out?' out':''}"><div class="who"><span class="av ${moodOf(p,i)}">${avatar(p,moodOf(p,i))}</span><div class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span>${stTxt(p)}${gauge(p)}</div></div>${inner}</div>`}
 function cur(){const p=S.pl[S.turn.p];return{p,h:p.hands[S.turn.h]}}
 function barH(){
@@ -301,19 +340,19 @@ function barH(){
   return`<p><b>${esc(p.name)}</b>${p.hands.length>1?' · main '+(S.turn.h+1):''}</p><button class="main" data-a="hit">Carte</button><button class="main" data-a="stand">Je reste</button><button data-a="dbl" ${canD?'':'disabled'}>Doubler</button><button data-a="split" ${canS?'':'disabled'}>Séparer</button>`}
  if(S.ph==='end')return`<button class="main" data-a="new">Nouvelle donne</button>`;
  return`<p style="color:#8f8778">Le croupier joue…</p>`}
-function render(){
+function render(){document.body.classList.toggle('tel',S.pl.length>0&&S.pl.every(p=>p.id));
  $('#dhand').innerHTML=S.d.map(cardH).join('');$('#dval').textContent=totalTxt(S.d);$('#shoeN').textContent=shoe.length;
  const se=$('#seats');se.style.setProperty('--n',S.pl.length);se.innerHTML=S.pl.map(seatH).join('');$('#bar').innerHTML=barH();
  for(const c of[...S.d,...S.pl.flatMap(p=>p.hands.flatMap(h=>h.cards))]){c.seen=true;c.flip=false}pushState()}
 function hdr(){$('#bv').textContent='Voix : '+(S.voice?'oui':'non');$('#bs').textContent='Son : '+(S.snd?'oui':'non')}
 
 async function deal(){if(S.busy||S.ph!=='bet')return;const act=S.pl.filter(p=>p.bet>0);if(!act.length)return;S.busy=true;
- try{speechSynthesis.cancel()}catch(e){}
+ hush();
  if(S.reshuffle){S.ph='shuffle';newShoe();say('Mélange d\'un nouveau sabot de six jeux.');render();await wait(1600)}
  S.last=S.pl.map(p=>p.bet);
  for(const p of S.pl){p.hands=p.bet>0?[{cards:[],bet:p.bet}]:[];p.bet=0;p.ins=0;p.insNet=null}
- S.d=[];S.ph='deal';say('Les jeux sont faits. Rien ne va plus !');render();await wait(1000);
- for(let k=0;k<2;k++){for(const p of act){p.hands[0].cards.push(draw());snd();render();await wait(380)}S.d.push(draw(k===0));snd();render();await wait(380)}
+ S.d=[];S.ph='deal';say('Les jeux sont faits. Rien ne va plus !');render();await wait(2300);
+ for(let k=0;k<2;k++){for(const p of act){p.hands[0].cards.push(draw());snd();render();await wait(CARDMS)}S.d.push(draw(k===0));snd();render();await wait(CARDMS)}
  const up=S.d[0];
  if(up.r==='A'){S.ph='ins';say('Assurance, mesdames et messieurs ?');
   for(const p of act){const h=p.hands[0];if(bj(h)||p.bank<h.bet/2)continue;S.insP=p;S.busy=false;render();
@@ -326,25 +365,25 @@ async function deal(){if(S.busy||S.ph!=='bet')return;const act=S.pl.filter(p=>p.
 
 async function advance(){S.busy=true;
  for(let i=0;i<S.pl.length;i++){const pl=S.pl[i];for(let j=0;j<pl.hands.length;j++){const h=pl.hands[j];if(h.done)continue;S.turn={p:i,h:j};
-  if(h.cards.length<2){render();await wait(350);h.cards.push(draw());snd();render();await wait(420);if(h.sa){h.done=true;continue}}
+  if(h.cards.length<2){render();await wait(500);h.cards.push(draw());snd();render();await wait(CARDMS);if(h.sa){h.done=true;continue}}
   const t=score(h.cards).t;
-  if(bj(h)){h.done=true;h.res='Blackjack !';h.k='win';h.net=h.bet*1.5;say(quip('bj',pl));render();confetti(document.querySelectorAll('.seat')[i],50);await wait(1100);continue}
+  if(bj(h)){h.done=true;h.res='Blackjack !';h.k='win';h.net=h.bet*1.5;say(quip('bj',pl));render();confetti(document.querySelectorAll('.seat')[i],50);await wait(2600);continue}
   if(t===21){h.done=true;render();await wait(500);continue}
-  S.busy=false;render();say(`${pl.name}${pl.hands.length>1?', main '+(j+1):''}, vous avez ${t}.`);return}}
+  S.busy=false;render();say(`${pl.name}${pl.hands.length>1?', main '+(j+1):''}, ${pl.id?'c\'est à vous !':`vous avez ${t}.`}`);return}}
  S.turn=null;dealerPlay()}
-async function bustCheck(p,h){const t=score(h.cards).t;if(t>21){h.res='Brûlé';h.k='lose';h.net=-h.bet;h.done=true;const pv=score(h.cards.slice(0,-1)).t;say(pv>=17&&h.cards.length>2?quip('greedy',p,{t,prev:pv}):quip('bust',p,{t}));render();await wait(900);return true}return false}
-async function hit(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();S.busy=true;h.cards.push(draw());snd();render();await wait(420);
+async function bustCheck(p,h){const t=score(h.cards).t;if(t>21){h.res='Brûlé';h.k='lose';h.net=-h.bet;h.done=true;const pv=score(h.cards.slice(0,-1)).t;say(pv>=17&&h.cards.length>2?quip('greedy',p,{t,prev:pv}):quip('bust',p,{t}));render();await wait(2600);return true}return false}
+async function hit(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();S.busy=true;h.cards.push(draw());snd();render();await wait(900);
  if(await bustCheck(p,h))return advance();if(score(h.cards).t===21){h.done=true;return advance()}S.busy=false;render()}
 function stand(){if(S.busy||S.ph!=='play')return;cur().h.done=true;advance()}
 async function dbl(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();if(h.cards.length!==2||p.bank<h.bet)return;S.busy=true;
- p.bank-=h.bet;h.bet*=2;h.dbl=true;snd('chip');say(`${p.name} double.`);h.cards.push(draw());snd();render();await wait(700);
+ p.bank-=h.bet;h.bet*=2;h.dbl=true;snd('chip');say(`${p.name} double.`);h.cards.push(draw());snd();render();await wait(1200);
  await bustCheck(p,h);h.done=true;advance()}
 function split(){if(S.busy||S.ph!=='play')return;const{p,h}=cur();if(h.cards.length!==2||val(h.cards[0].r)!==val(h.cards[1].r)||p.bank<h.bet||p.hands.length>=4)return;
  const c=h.cards.pop(),nh={cards:[c],bet:h.bet,split:true};h.split=true;if(c.r==='A')h.sa=nh.sa=true;p.bank-=h.bet;p.hands.splice(S.turn.h+1,0,nh);snd('chip');say(`${p.name} sépare.`);advance()}
 
-async function dealerPlay(){S.ph='dealer';S.busy=true;S.d[1].up=true;S.d[1].flip=true;snd();render();say(`La banque a ${score(S.d).t}.`);await wait(1100);
+async function dealerPlay(){S.ph='dealer';S.busy=true;S.d[1].up=true;S.d[1].flip=true;snd();render();say(`La banque a ${score(S.d).t}.`);await wait(1900);
  const live=S.pl.some(p=>p.hands.some(h=>score(h.cards).t<=21&&!bj(h)));
- if(live)while(score(S.d).t<17){S.d.push(draw());snd();render();await wait(850)}
+ if(live)while(score(S.d).t<17){S.d.push(draw());snd();render();await wait(1600)}
  const t=score(S.d).t;say(t>21?fill(pick(GEN.dbust),{t}):live?`La banque reste à ${t}.`:`La banque a ${t}.`);await wait(700);settle()}
 function settle(){const d=score(S.d,true).t,dbj=S.d.length===2&&d===21;
  for(const p of S.pl){if(p.ins){p.insNet=dbj?p.ins*2:-p.ins;if(dbj)p.bank+=p.ins*3}
@@ -359,7 +398,7 @@ function settle(){const d=score(S.d,true).t,dbj=S.d.length===2&&d===21;
  if(S.pl.some(p=>p.id)){let q='';const dw=S.pl.find(p=>p.hands.some(h=>h.dbl&&h.net>0)),dl=S.pl.find(p=>p.hands.some(h=>h.dbl&&h.net<0)),br=S.pl.find(p=>p.hands.length&&p.bank<1),wn=S.pl.filter(p=>p.hands.some(h=>h.net>0&&h.res!=='Blackjack !'));
   if(br)q=quip('broke',br);else if(dw)q=quip('dwin',dw);else if(dl)q=quip('dlose',dl);else if(wn.length&&Math.random()<.4)q=quip('win',pick(wn));if(q)setTimeout(()=>{if(S.ph==='end')say(q)},1400)}}
 function newRound(){for(const p of S.pl){p.hands=[];p.ins=0;p.insNet=null;p.ready=false}S.d=[];S.turn=null;S.ph='bet';
- try{speechSynthesis.cancel()}catch(e){}say(S.reshuffle?'La carte de coupe est sortie, nouveau sabot au prochain coup. Faites vos jeux !':'Faites vos jeux, mesdames et messieurs.');render()}
+ hush();say(S.reshuffle?'La carte de coupe est sortie, nouveau sabot au prochain coup. Faites vos jeux !':'Faites vos jeux, mesdames et messieurs.');render()}
 
 function setN(n){N=n;[...$('#seg').children].forEach((b,k)=>b.classList.toggle('sel',k===n-1));for(let k=0;k<4;k++)$('#r'+k).hidden=k>=n}
 function openSetup(){const sv=load();for(let k=0;k<4;k++){const o={};$('#n'+k).value='Joueur '+(k+1);$('#g'+k).value=o.g||(k%2?'f':'h');$('#h'+k).value=String(o.hair??[0,2,1,3][k]);$('#k'+k).value=String(o.skin??[0,0,1,2][k]);prev(k)}
@@ -376,7 +415,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case'clr':p.bank+=p.bet;p.bet=0;render();break;
  case'rebuy':gageAsk(p);break;
  case'gok':{const q=S.pl[+$('#gage').dataset.i];if(q)gageDone(q);break}
- case'gnew':{const q=S.pl[+$('#gage').dataset.i];if(q)gageNew(q);break}
  case'same':S.pl.forEach((q,k)=>{const l=S.last[k]||0;q.bank+=q.bet;q.bet=0;if(l&&q.bank>=l){q.bank-=l;q.bet=l}});snd('chip');render();break;
  case'deal':deal();break;
  case'insY':case'insN':if(S.ask){const f=S.ask;S.ask=null;f(a==='insY')}break;
@@ -400,7 +438,7 @@ function confetti(el,n){if(!el||matchMedia('(prefers-reduced-motion: reduce)').m
   d.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v*.6+160}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1100+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
 function init3d(){if(!window.THREE)return;try{
  const T=THREE,wrap=$('#stage'),cv=document.createElement('canvas');wrap.appendChild(cv);
- const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,2,.1,60);
  const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T.CanvasTexture(c)};
  const bg=mk(4,256,x=>{const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#060308');g.addColorStop(.55,'#250a10');g.addColorStop(1,'#43121b');x.fillStyle=g;x.fillRect(0,0,4,256)});bg.encoding=T.sRGBEncoding;sc.background=bg;
@@ -418,32 +456,59 @@ function init3d(){if(!window.THREE)return;try{
  // table, rebord, rack à jetons, sabot
  const felt=add(new T.PlaneGeometry(14,7),M(0x0e7442,1),[0,.95,3.9]);felt.rotation.x=-Math.PI/2;felt.castShadow=false;
  add(new T.BoxGeometry(14,.07,.1),M(0x4a230f,.35,.1),[0,.965,.43]);
- add(new T.BoxGeometry(1.2,.05,.26),M(0x1a0d07,.4,.2),[0,.975,.64]);
+ for(const x of[-.825,.615])add(new T.BoxGeometry(.54,.05,.2),M(0x1a0d07,.4,.2),[x,.975,.64]);
  const cc=[0xc8102e,0x1f5fbf,0x111111,0xf2efe6,0x6a2c91,0x178a43];
- for(let i=0;i<10;i++){const h=.05+Math.random()*.07;add(new T.CylinderGeometry(.047,.047,h,28),M(cc[i%6],.35),[-.47+i*.105,1+h/2,.64])}
+ for(let i=0;i<10;i++){const h=.05+Math.random()*.07;add(new T.CylinderGeometry(.047,.047,h,28),M(cc[i%6],.35),[(i<5?-1.02:.42)+i*.098-(i<5?0:.49)+(i<5?0:0),1+h/2,.64])}
  for(let i=0;i<5;i++){const h=.02+i*.008;add(new T.CylinderGeometry(.04,.04,h,24),M(cc[(i+2)%6],.35),[-1.05+i*.02,.955+h/2,.95+i*.1])}
  const shoe=add(new T.BoxGeometry(.28,.17,.44),M(0x4d0c16,.35,.15),[1.08,1.04,.82]);shoe.rotation.y=-.35;
  const backT=mk(64,90,x=>{x.fillStyle='#fff';x.fillRect(0,0,64,90);x.fillStyle='#9c1328';x.fillRect(5,5,54,80);x.strokeStyle='#e6bb5c';x.lineWidth=1.5;for(let k=-90;k<90;k+=9){x.beginPath();x.moveTo(k,0);x.lineTo(k+90,90);x.stroke();x.beginPath();x.moveTo(k+90,0);x.lineTo(k,90);x.stroke()}});backT.encoding=T.sRGBEncoding;
  const cardF=add(new T.PlaneGeometry(.16,.12),new T.MeshStandardMaterial({map:backT,roughness:.5}),[0,.03,.225],shoe);cardF.rotation.x=-.35;
  // le croupier
- const jacket=M(0x121212,.55),skin=M(0xe2ad87,.55),hairM=M(0x2a1810,.7),white=M(0xf8f6f0,.6),vestM=M(0x7a1022,.4,0,{side:T.DoubleSide}),shirtM=M(0xf8f6f0,.6,0,{side:T.DoubleSide});
- const P=[[.3,.8],[.31,1.05],[.34,1.32],[.37,1.5],[.34,1.58],[.22,1.63],[.12,1.65],[0,1.65]];
- const body=new T.Group();body.scale.set(1.16,1,.8);sc.add(body);
- add(new T.LatheGeometry([[0,.8],...P].map(([r,y])=>new T.Vector2(r,y)),48),jacket,null,body);
- const vp=P.slice(0,4).map(([r,y])=>new T.Vector2(r*1.012,y));
- add(new T.LatheGeometry(vp,24,.09,.72),vestM,null,body);add(new T.LatheGeometry(vp,24,-.81,.72),vestM,null,body);
- add(new T.LatheGeometry(P.slice(0,5).map(([r,y])=>new T.Vector2(r*1.018,y)),12,-.1,.2),shirtM,null,body);
- for(const y of[1.08,1.2,1.32])add(new T.SphereGeometry(.012,10,8),M(0xe6bb5c,.3,.8),[0,y,.31*1.03+(y-1.05)*.11],body);
- add(new T.BoxGeometry(.11,.035,.01),M(0xe6bb5c,.3,.7),[.17,1.33,.3],body).rotation.y=.5;
- add(new T.CylinderGeometry(.138,.145,.1,32),white,[0,1.67,0]);
- const bow=new T.Group();bow.position.set(0,1.645,.215);sc.add(bow);
- for(const s of[-1,1]){const c=add(new T.ConeGeometry(.04,.075,14),M(0xc8102e,.35),[s*.035,0,0],bow);c.rotation.z=s*Math.PI/2}
- add(new T.SphereGeometry(.018,10,8),M(0x9c0c24,.35),[0,0,.005],bow);
- const arms=[-1,1].map(s=>{const sh=new T.Group();sh.position.set(s*.41,1.5,0);sc.add(sh);add(new T.SphereGeometry(.13,24,18),jacket,[0,0,0],sh).scale.set(.95,.72,1.05);
-  add(new T.CylinderGeometry(.105,.085,.42,24),jacket,[0,-.21,0],sh);const el=new T.Group();el.position.y=-.42;sh.add(el);
-  add(new T.SphereGeometry(.086,18,14),jacket,[0,0,0],el);add(new T.CylinderGeometry(.084,.07,.34,24),jacket,[0,-.17,0],el);
-  add(new T.CylinderGeometry(.067,.067,.05,18),white,[0,-.35,0],el);const h=add(new T.SphereGeometry(.07,18,14),skin,[0,-.41,0],el);h.scale.set(.85,1.15,.6);
-  return{sh,el,s}});
+ const skin=M(0xd9a07c,.6),hairM=M(0x2a1810,.7),white=M(0xf4f1ea,.8);
+ const cloth=mk(1024,512,x=>{const Y=y=>512*(1-(y-.8)/.86),U=a=>512+a*1024/(2*Math.PI);
+  x.fillStyle='#17171b';x.fillRect(0,0,1024,512);
+  const poly=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,y],i)=>i?x.lineTo(U(a),Y(y)):x.moveTo(U(a),Y(y)));x.closePath();x.fill()};
+  poly('#7a1226',[[-.3,1.66],[.3,1.66],[.62,1.4],[.5,1.1],[.42,.8],[-.42,.8],[-.5,1.1],[-.62,1.4]]);
+  poly('#f1eee6',[[-.42,1.66],[.42,1.66],[.3,1.5],[0,1.2],[-.3,1.5]]);
+  x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=2;for(const a of[-.1,.1]){x.beginPath();x.moveTo(U(a),Y(1.62));x.lineTo(U(a*.6),Y(1.3));x.stroke()}
+  x.strokeStyle='#4d0a17';x.lineWidth=3;x.beginPath();x.moveTo(U(0),Y(1.2));x.lineTo(U(0),0+Y(.8));x.stroke();
+  for(const s of[-1,1]){poly('#26262c',[[s*.4,1.66],[s*.56,1.62],[s*.92,1.45],[s*.74,1.4],[s*.78,1.36],[s*.44,1.04],[s*.6,1.38]]);
+   x.strokeStyle='#050506';x.lineWidth=3;x.beginPath();x.moveTo(U(s*.92),Y(1.45));x.lineTo(U(s*.74),Y(1.4));x.lineTo(U(s*.78),Y(1.36));x.lineTo(U(s*.44),Y(1.04));x.lineTo(U(s*.4),Y(.8));x.stroke()}
+  for(const y of[1.14,1.04,.94]){x.fillStyle='#e6bb5c';x.beginPath();x.arc(U(.035),Y(y),5,0,7);x.fill()}
+  poly('#f4f1ea',[[.86,1.34],[1.06,1.35],[1.04,1.325],[.87,1.315]]);
+  for(let i=0;i<46;i++){const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,i%2?'rgba(255,255,255,.018)':'rgba(0,0,0,.09)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(Math.random()*1024,0,6+Math.random()*26,512)}});cloth.encoding=T.sRGBEncoding;cloth.anisotropy=4;
+ const suit=new T.MeshStandardMaterial({map:cloth,roughness:.88}),sleeveM=M(0x17171b,.88);
+ const body=new T.Group();sc.add(body);
+ {const L=[[.8,.27,.165],[1,.285,.175],[1.2,.318,.188],[1.35,.35,.195],[1.45,.366,.182],[1.51,.36,.162],[1.555,.32,.142],[1.59,.25,.128],[1.62,.18,.122],[1.66,.135,.12]],C=new T.CatmullRomCurve3(L.map(v=>new T.Vector3(...v))),n=36,m=64,p=[],uv=[],ix=[];
+  for(let i=0;i<=n;i++){const c=C.getPoint(i/n);for(let j=0;j<=m;j++){const a=(j/m-.5)*2*Math.PI,e=.84,sx=Math.sin(a),cz=Math.cos(a);p.push(Math.sign(sx)*Math.pow(Math.abs(sx),e)*c.y,c.x,Math.sign(cz)*Math.pow(Math.abs(cz),e)*c.z);uv.push(j/m,(c.x-.8)/.86)}}
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,b,a+1,b+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();add(g,suit,null,body)}
+ const col=add(new T.CylinderGeometry(.128,.142,.075,36,1,true),M(0xf4f1ea,.8,0,{side:T.DoubleSide}),[0,1.668,-.012]);col.rotation.x=.12;
+ const bow=new T.Group();bow.position.set(0,1.638,.142);sc.add(bow);const bowM=M(0x9c0c24,.55);
+ for(const s of[-1,1]){const c=add(new T.ConeGeometry(.032,.068,18),bowM,[s*.034,0,0],bow);c.rotation.z=s*Math.PI/2;c.scale.z=.5}
+ add(new T.SphereGeometry(.014,12,10),bowM,[0,0,.006],bow);
+ // bras : manche souple recalculée entre épaule, coude et poignet
+ const V=(x,y,z)=>new T.Vector3(x,y,z),NR=40,NS=20;
+ const mkHand=s=>{const h=new T.Group();sc.add(h);const pal=add(new T.SphereGeometry(.05,18,14),skin,[0,0,.05],h);pal.scale.set(.86,.4,1.12);
+  const seg=(par,r,l)=>{const g=new T.Group();par.add(g);add(new T.CylinderGeometry(r*.92,r,l,10),skin,[0,0,l/2],g).rotation.x=Math.PI/2;add(new T.SphereGeometry(r,10,8),skin,[0,0,0],g);add(new T.SphereGeometry(r*.92,10,8),skin,[0,0,l],g);return g};
+  for(let i=0;i<4;i++){const l=[.034,.039,.036,.028][i],a=seg(h,.0098,l);a.position.set(s*(-.03+i*.0195),.002,.094-(i===3?.01:0));a.rotation.set(.22,s*(-.07+i*.05),0);const b=seg(a,.009,l*.8);b.position.z=l;b.rotation.x=.38;const c=seg(b,.0082,l*.55);c.position.z=l*.8;c.rotation.x=.3}
+  const th=seg(h,.0118,.036);th.position.set(-s*.036,-.004,.035);th.rotation.set(.12,-s*.75,0);const t2=seg(th,.0104,.028);t2.position.z=.036;t2.rotation.y=s*.35;return h};
+ const arms=[-1,1].map(s=>{const g=new T.BufferGeometry(),ix=[];g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array((NR+1)*(NS+1)*3),3));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array((NR+1)*(NS+1)*3),3));
+  for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const a=i*(NS+1)+j,b=a+NS+1;ix.push(a,b,a+1,b,b+1,a+1)}g.setIndex(ix);
+  const m=add(g,sleeveM);m.frustumCulled=false;const cuff=add(new T.CylinderGeometry(.043,.045,.04,20),white);
+  return{s,g,cuff,hand:mkHand(s),sh:V(s*.315,1.475,-.01),rest:V(s*.2,1.035,.4),p:V(s*.2,1.035,.4)}});
+ const cardH3=add(new T.PlaneGeometry(.075,.105),new T.MeshStandardMaterial({map:backT,roughness:.5,side:T.DoubleSide}));cardH3.visible=false;
+ function poseArm(A,tg){const S0=A.sh,l1=.31,l2=.3,d=V().subVectors(tg,S0),L=Math.min(d.length(),(l1+l2)*.985);d.normalize();const W2=S0.clone().addScaledVector(d,L);
+  const q=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-q*q)),pole=V(A.s*.75,-.55,-.35);pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const E=S0.clone().addScaledVector(d,q).addScaledVector(pole,h),st=V(A.s*.2,1.53,-.015);
+  const c=new T.CatmullRomCurve3([st,S0,S0.clone().lerp(E,.55).addScaledVector(pole,.012),E,E.clone().lerp(W2,.5).addScaledVector(pole,.008),W2]);
+  const pa=A.g.attributes.position.array,na=A.g.attributes.normal.array,up=V(0,0,1);let k=0,Z=null;
+  for(let i=0;i<=NR;i++){const u=i/NR,P=c.getPoint(u),t=c.getTangent(u);Z=Z?Z.addScaledVector(t,-Z.dot(t)).normalize():up.clone().addScaledVector(t,-up.dot(t)).normalize();const X=V().crossVectors(t,Z);
+   const r=(.081-.036*u-.02*Math.pow(1-Math.min(1,u*4),2))*(1+.035*Math.sin(u*34)*(u>.35?1:0)+.05*Math.exp(-Math.pow((u-.6)/.07,2)));
+   for(let j=0;j<=NS;j++){const a=j/NS*2*Math.PI,cx=Math.cos(a),sx=Math.sin(a),nx=X.x*cx+Z.x*sx,ny=X.y*cx+Z.y*sx,nz=X.z*cx+Z.z*sx;pa[k]=P.x+nx*r;na[k]=nx;pa[k+1]=P.y+ny*r;na[k+1]=ny;pa[k+2]=P.z+nz*r;na[k+2]=nz;k+=3}}
+  A.g.attributes.position.needsUpdate=A.g.attributes.normal.needsUpdate=true;
+  const f=V().subVectors(W2,E).normalize();A.cuff.position.copy(W2).addScaledVector(f,.008);A.cuff.quaternion.setFromUnitVectors(V(0,1,0),f);
+  A.hand.position.copy(W2).addScaledVector(f,.012);A.hand.lookAt(W2.x+f.x*.8-A.s*.12,W2.y+f.y*.25-.02,W2.z+Math.max(.25,f.z))}
  const head=new T.Group();head.position.set(0,1.93,0);sc.add(head);
  add(new T.CylinderGeometry(.072,.082,.2,18),skin,[0,-.17,0],head);
  add(new T.SphereGeometry(.2,40,30),skin,[0,0,0],head).scale.set(.92,1.12,1);
@@ -457,32 +522,84 @@ function init3d(){if(!window.THREE)return;try{
  const mu=add(new T.TorusGeometry(.046,.013,10,20,Math.PI),hairM,[0,-.112,.183],head);mu.scale.y=.5;
  const mouth=add(new T.BoxGeometry(.065,.012,.02),M(0x6e2424,.6),[0,-.128,.168],head);
  // vraie tête : scan 3D Lee Perry-Smith (Infinite Realities, CC BY 3.0)
- const U={yaw:{value:0},pitch:{value:.3},jaw:{value:0}};D3.U=U;
+ const U={yaw:{value:0},pitch:{value:.3},jaw:{value:0},open:{value:1},gx:{value:0},gy:{value:0}};D3.U=U;
  (async()=>{try{const hj=await(await fetch('head.json')).json(),dec=(k,A)=>{const s=atob(hj[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new A(u.buffer)};
   const g=new T.BufferGeometry();g.setIndex(new T.BufferAttribute(dec('index',Uint16Array),1));g.setAttribute('position',new T.BufferAttribute(dec('position',Float32Array),3));g.setAttribute('normal',new T.BufferAttribute(dec('normal',Float32Array),3));g.setAttribute('uv',new T.BufferAttribute(dec('uv',Float32Array),2));
   const tl=new T.TextureLoader(),map=await tl.loadAsync('skin.jpg'),nm=await tl.loadAsync('skin-n.jpg');map.encoding=T.sRGBEncoding;map.anisotropy=4;
   const mat=new T.MeshStandardMaterial({map,normalMap:nm,normalScale:new T.Vector2(.9,.9),roughness:.52,metalness:0});
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uYaw:U.yaw,uPitch:U.pitch,uJaw:U.jaw});
-   sh.vertexShader=`uniform float uYaw,uPitch,uJaw;
+   Object.assign(sh.uniforms,{uOpen:U.open,uGx:U.gx,uGy:U.gy});
+   // yeux ouverts peints sur les paupières closes du scan
+   sh.fragmentShader=`varying vec3 vO;uniform float uOpen,uGx,uGy;float eyeM;
+`+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+diffuseColor.rgb*=1.-.9*max(smoothstep(3.08,3.36,vO.y),smoothstep(2.3,2.65,vO.y)*smoothstep(.95,.6,vO.z));eyeM=0.;if(vO.z>1.2&&vO.y>1.&&vO.y<2.6){float sd=sign(vO.x);vec2 e=vec2(sd*vO.x-EX,vO.y-EY);float u=e.x/EW;float tilt=.05*u;
+float up=(.178*(1.-u*u)*(1.+.12*(-u))+tilt)*uOpen-.10*(1.-uOpen)*(1.-u*u);float lo=-.125*(1.-u*u)+tilt*.6;
+float inside=smoothstep(0.,.022,up-e.y)*smoothstep(0.,.022,e.y-lo)*step(abs(u),1.);
+vec2 q=vec2(e.x-sd*uGx,e.y-.02-uGy);float r=length(q);
+vec3 w=mix(vec3(.62,.56,.53),vec3(.42,.3,.27),smoothstep(.6,1.,abs(u)));
+float an=atan(q.y,q.x);vec3 ir=mix(vec3(.09,.05,.024),vec3(.035,.019,.011),.5+.5*sin(an*17.+sin(an*7.)*2.));ir*=mix(1.35,.35,smoothstep(.06,.15,r));
+w=mix(w,ir,smoothstep(.150,.134,r));w=mix(w,vec3(.004),smoothstep(.066,.054,r));
+w*=mix(.38,1.,smoothstep(0.,.11,up-e.y));w+=vec3(.9)*smoothstep(.032,.014,length(q-vec2(.045,.055)));
+diffuseColor.rgb=mix(diffuseColor.rgb,w,inside);eyeM=inside;
+float lash=smoothstep(.034,.0,abs(e.y-up-.008))*step(abs(u),1.04);diffuseColor.rgb*=1.-.88*lash;
+float ll=smoothstep(.022,.0,abs(e.y-lo+.006))*step(abs(u),1.);diffuseColor.rgb*=1.-.4*ll;
+float cr=smoothstep(.03,.0,abs(e.y-up-.085*uOpen-.01))*smoothstep(1.1,.7,abs(u))*uOpen;diffuseColor.rgb*=1.-.35*cr;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.22,eyeM);').replace(/EX/g,'.645').replace(/EY/g,'1.62').replace(/EW/g,'.36').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,geometryNormal,eyeM));');
+   sh.vertexShader=`varying vec3 vO;uniform float uYaw,uPitch,uJaw;
 mat3 rX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 vec3 dfm(vec3 p,out mat3 R){float wj=(1.-smoothstep(.3,.62,p.y))*smoothstep(-1.5,-.4,p.y)*smoothstep(.2,1.3,p.z);vec3 pj=vec3(0.,1.3,.2);mat3 J=rX(uJaw*wj);p=J*(p-pj)+pj;
+float fz=smoothstep(1.,1.6,p.z),ax=abs(p.x);p.y+=fz*(.085*exp(-(pow(ax-.47,2.)+pow(p.y-.4,2.))/.045)+.05*exp(-(pow(ax-.25,2.)+pow(p.y-2.02,2.))/.04));p.x+=fz*sign(p.x)*.03*exp(-(pow(ax-.47,2.)+pow(p.y-.4,2.))/.045);
 float wh=smoothstep(-2.1,-.8,p.y);mat3 H=rY(uYaw*wh)*rX(uPitch*wh);vec3 ph=vec3(0.,-1.4,0.);p=H*(p-ph)+ph;R=H*J;return p;}
-`+sh.vertexShader.replace('#include <beginnormal_vertex>','mat3 dR;vec3 dP=dfm(position,dR);vec3 objectNormal=dR*vec3(normal);').replace('#include <begin_vertex>','vec3 transformed=dP;')};
+`+sh.vertexShader.replace('#include <beginnormal_vertex>','vO=position;mat3 dR;vec3 dP=dfm(position,dR);vec3 objectNormal=dR*vec3(normal);').replace('#include <begin_vertex>','vec3 transformed=dP;')};
+  {// on ne garde du scan que la tête et le cou, le costume couvre le reste
+   const p=g.attributes.position.array,I=g.index.array,o=[];for(let i=0;i<I.length;i+=3)if(Math.max(p[I[i]*3+1],p[I[i+1]*3+1],p[I[i+2]*3+1])>-.85)o.push(I[i],I[i+1],I[i+2]);g.setIndex(o)}
+  // cheveux : couches successives sur le cuir chevelu, coiffés en arrière
+  const hairG=(()=>{const p=g.attributes.position.array,nn=g.attributes.normal.array,I=g.index.array,nv=p.length/3,cov=new Float32Array(nv);
+   const LN=[[-2.2,.15],[-1.5,.2],[-1.05,.75],[-.75,1.45],[-.5,1.98],[.25,2.05],[.45,1.7],[.62,1.5],[.86,1.62],[1,2.35],[1.3,2.72],[1.75,3],[2.6,3.02]];
+   const line=z=>{for(let i=1;i<LN.length;i++)if(z<=LN[i][0]){const[a,b]=LN[i-1],[c,d]=LN[i];return b+(d-b)*Math.max(0,(z-a)/(c-a))}return 3.02};
+   for(let i=0;i<nv;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];cov[i]=(y-line(z)-(z>1.2?.1*Math.sin(x*2.2)*Math.sign(x)*.8:0))/.28}
+   const keep=[];for(let i=0;i<I.length;i+=3)if(Math.max(cov[I[i]],cov[I[i+1]],cov[I[i+2]])>-.4&&p[I[i]*3+1]>-.3)keep.push(I[i],I[i+1],I[i+2]);
+   const map=new Map(),vs=[];for(const v of keep)if(!map.has(v)){map.set(v,vs.length);vs.push(v)}
+   const N=14,P=[],Nn=[],H=[],X=[];for(let l=0;l<N;l++){const k=l/(N-1);for(const v of vs){P.push(p[v*3],p[v*3+1],p[v*3+2]);Nn.push(nn[v*3],nn[v*3+1],nn[v*3+2]);H.push(k,cov[v])}for(const v of keep)X.push(map.get(v)+l*vs.length)}
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));G.setAttribute('aH',new T.Float32BufferAttribute(H,2));G.setIndex(X);return G})();
+  const strands=mk(512,64,x=>{const d=x.createImageData(512,64);const col=new Float32Array(512);for(let i=0;i<512;i++)col[i]=Math.random();for(let y=0;y<64;y++)for(let i=0;i<512;i++){const v=Math.min(255,255*(col[i]*.72+.28*Math.random()));const o=(y*512+i)*4;d.data[o]=v;d.data[o+1]=255*col[(i*7+31)%512];d.data[o+2]=255*col[(i>>3)*5%512];d.data[o+3]=255}x.putImageData(d,0,0)});strands.wrapS=strands.wrapT=T.RepeatWrapping;strands.anisotropy=4;
+  const DEF=`uniform float uYaw,uPitch,uJaw;
+mat3 rX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+mat3 rY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+`;
+  const hm=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide});
+  hm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uYaw:U.yaw,uPitch:U.pitch,uJaw:U.jaw,uS:{value:strands}});
+   sh.vertexShader=DEF+`attribute vec2 aH;varying vec3 vP;varying vec2 vH;
+`+sh.vertexShader.replace('#include <beginnormal_vertex>',`vP=position;vH=aH;float top=smoothstep(2.1,3.3,position.y);float cv=smoothstep(-.1,1.6,aH.y);
+float ln=mix(.12,.3,top)*mix(.25,1.,cv);ln+=.12*top*smoothstep(.6,1.9,position.z)*cv;ln*=1.+.12*sin(atan(position.x,position.y+.3)*23.+position.z*1.3);
+vec3 cd=normalize(vec3(-.18*top,-.25*(1.-top)+.12*top,-1.));cd=normalize(cd-normal*dot(cd,normal)+1e-4);
+vec3 hp=position+normal*ln*aH.x*(1.-.25*aH.x)+cd*ln*.95*aH.x*aH.x;
+float wh=smoothstep(-2.1,-.8,position.y);mat3 HR=rY(uYaw*wh)*rX(uPitch*wh);vec3 ph=vec3(0.,-1.4,0.);hp=HR*(hp-ph)+ph;vec3 objectNormal=HR*normalize(normal+cd*.35*aH.x);`).replace('#include <begin_vertex>','vec3 transformed=hp;');
+   sh.fragmentShader=`uniform sampler2D uS;varying vec3 vP;varying vec2 vH;
+`+sh.fragmentShader.replace('#include <color_fragment>',`float an=atan(vP.x+.12*vP.z*smoothstep(2.2,3.2,vP.y),vP.y+.3);vec4 s1=texture2D(uS,vec2(an*1.15,vP.z*.16));vec4 s2=texture2D(uS,vec2(an*.31+.3,vP.z*.07));
+float dn=s1.r*.75+s2.g*.25;float edge=smoothstep(-.35,.75,vH.y+(s1.g-.5)*.9);if(dn*edge<vH.x*.78+.1)discard;
+vec3 hc=mix(vec3(.006,.0034,.0022),vec3(.034,.018,.0098),s1.g*.55+s2.b*.45);diffuseColor.rgb=hc*mix(.4,1.25,vH.x);`)};
+  const hair=new T.Mesh(hairG,hm);hair.scale.setScalar(.1);hair.position.set(0,1.765,0);hair.castShadow=false;hair.receiveShadow=true;hair.frustumCulled=false;sc.add(hair);
   const bust=new T.Mesh(g,mat);bust.scale.setScalar(.1);bust.position.set(0,1.765,0);bust.castShadow=bust.receiveShadow=true;sc.add(bust);
-  head.visible=false;bow.position.set(0,1.64,.18);D3.real=true}catch(e){console.warn('tête 3D indisponible',e)}})();
+  head.visible=false;D3.real=true}catch(e){console.warn('tête 3D indisponible',e)}})();
  // animation
- const ro=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(3,3*1.9/cam.aspect);cam.position.set(0,2.05,d);cam.lookAt(0,1.5,0);cam.updateProjectionMatrix()});ro.observe(wrap);
+ const ro=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(2.45,2.45*1.7/cam.aspect);cam.position.set(0,1.98,d);cam.lookAt(0,1.555,0);cam.updateProjectionMatrix()});ro.observe(wrap);
  const t0=performance.now();
  function loop(){requestAnimationFrame(loop);if(document.hidden||VIEW!=='bj')return;const now=performance.now(),t=(now-t0)/1000;
-  body.scale.y=1+Math.sin(t*1.5)*.006;head.position.y=1.93+Math.sin(t*1.5)*.005;
+  body.scale.z=1+Math.sin(t*1.5)*.012;head.position.y=1.93+Math.sin(t*1.5)*.005;
   let ty=Math.sin(t*.35)*.3,tx=.05;if(S.turn&&S.pl.length){ty=((S.turn.p+.5)/S.pl.length-.5)*1.1;tx=.2}else if(S.ph==='dealer'||S.ph==='peek'||S.ph==='deal'){ty=0;tx=.32}
   head.rotation.y+=(ty-head.rotation.y)*.05;head.rotation.x+=(tx-head.rotation.x)*.05;
-  eyes.scale.y=(t%4.2)<.12?.12:1;
-  const tk=now<D3.talk;U.yaw.value=head.rotation.y*.85;U.pitch.value=.27+head.rotation.x*.5+(tk?Math.sin(t*5)*.02:0);U.jaw.value+=((tk?.035+.06*Math.abs(Math.sin(t*13)*Math.sin(t*7.3)):0)-U.jaw.value)*.35;
+  eyes.scale.y=(t%4.2)<.12?.12:1;if(t>D3.bk){D3.b0=t;D3.bk=t+2+Math.random()*4.5}const bl=(t-D3.b0)/.2;U.open.value=bl<1?1-Math.sin(Math.PI*Math.min(1,bl)):Math.max(.0,1-(U.pitch.value-.1)*.9);
+  if(t>D3.gk){D3.gk=t+.8+Math.random()*2.2;D3.sx=(Math.random()-.5)*.05;D3.sy=(Math.random()-.5)*.02}const gx=Math.max(-.1,Math.min(.1,(ty-head.rotation.y)*.22))+D3.sx;U.gx.value+=(gx-U.gx.value)*.3;U.gy.value+=(D3.sy-(tx>.3?.05:0)-U.gy.value)*.3;
+  const tk=now<D3.talk;U.yaw.value=head.rotation.y*.85;U.pitch.value=.1+head.rotation.x*.62+(tk?Math.sin(t*5)*.02:0);const lv=voxLevel();U.jaw.value+=((lv!=null?lv*.13:tk?.035+.06*Math.abs(Math.sin(t*13)*Math.sin(t*7.3)):0)-U.jaw.value)*.4;
   mouth.scale.y=now<D3.talk?1+Math.abs(Math.sin(t*17))*3.2:1;
-  const k=(now-D3.deal)/450,a=k>=0&&k<1?Math.sin(Math.PI*k):0;
-  for(const r of arms){const d=r.s>0?a:0;r.sh.rotation.x=-.2-.8*d;r.sh.rotation.z=-r.s*.13+.45*d;r.el.rotation.x=-1.15+.6*d}
+  // geste de la donne : la main droite va au sabot puis pose la carte devant
+  const k=(now-D3.deal)/DEALMS,e3=u=>u*u*(3-2*u);
+  for(const r of arms){let tg=r.rest.clone();tg.y+=Math.sin(t*1.5+r.s)*.003;
+   if(tk&&!(k<1)){tg.y+=.045+.02*Math.sin(t*2.6+r.s);tg.z+=.03;tg.x+=r.s*(.05+.025*Math.sin(t*2.1+r.s*2))}
+   if(r.s>0&&k>=0&&k<1){const sb=V(.72,1.12,.42),po=V(.06,1.05,.52);tg=k<.35?r.rest.clone().lerp(sb,e3(k/.35)):k<.75?sb.clone().lerp(po,e3((k-.35)/.4)):po.clone().lerp(r.rest,e3((k-.75)/.25));if(k>.35&&k<.75)tg.y+=.05*Math.sin(Math.PI*(k-.35)/.4);
+    cardH3.visible=k>.3&&k<.76;cardH3.position.set(tg.x,tg.y-.02,tg.z+.17);cardH3.rotation.set(-1.35,0,.3)}else if(r.s>0)cardH3.visible=false;
+   r.p.lerp(tg,r.s>0&&k<1?.6:.12);poseArm(r,r.p)}
   for(const s of bok)s.material.opacity=s.userData.o*(.7+.3*Math.sin(t*.8+s.userData.p));
   R.render(sc,cam)}
  loop();document.body.classList.add('d3')}catch(e){console.warn('3D indisponible',e)}}
@@ -531,7 +648,7 @@ const CELLS=(()=>{const c=[{k:'n0',t:'0',h:'1/1/4/2',v:'1/3/2/6',cl:'g'}];
  return c})();
 const hcls=n=>n===0?'g':RED.has(n)?'r':'b';
 function rlDesc(n){return n===0?'Zéro !':`Le ${n}. ${RED.has(n)?'Rouge':'Noir'}, ${n%2?'impair':'pair'} et ${n<=18?'manque':'passe'}.`}
-function rlRender(){if(VIEW!=='rl')return;const win=RL.res;
+function rlRender(){if(VIEW!=='rl')return;document.body.classList.toggle('tel',S.pl.length>0&&S.pl.every(p=>p.id));const win=RL.res;
  $('#rplayers').innerHTML=S.pl.map((p,i)=>{const st=RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0),n=RL.net?RL.net[i]:null,mood=n==null?(i===RL.sel?'think':''):n>0?(n>=30?'bj':'win'):n<0?'lose':'';
   return`<button class="rp${i===RL.sel?' sel':''}" data-a="rsel" data-i="${i}" style="--c:${PCOL[i]}"><span class="av ${mood}">${avatar(p,mood)}</span><span class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span><small>${n!=null?(n>0?'Gagne +'+fmt(n)+' pts':n<0?'Perd '+fmt(-n)+' pts':'Récupère sa mise'):st?'Mise '+fmt(st)+' pts':'Pas de mise'}</small>${stTxt(p)}${gauge(p)}</span><i class="pc" style="--c:${PCOL[i]}"></i></button>`}).join('');
  $('#layout').innerHTML=CELLS.map(c=>{const by={};for(const b of RL.bets)if(b.k===c.k)by[b.p]=(by[b.p]||0)+b.a;const hit=win!=null&&payout(c.k,win)>=2?' hit':'';
@@ -553,7 +670,7 @@ function rlAct(a,b){const p=S.pl[RL.sel];
  else if(a==='rspin')rlSpin()}
 async function rlSpin(){if(RL.spin)return;S.pl.forEach(p=>p.ready=false);if(RL.res!=null)rlClearRes();RL.spin=true;if(RL.bets.length)RL.last=RL.bets.map(b=>({...b}));save();rlRender();
  const n=WH[crypto.getRandomValues(new Uint32Array(1))[0]%37];
- try{speechSynthesis.cancel()}catch(e){}say('Les jeux sont faits.');
+ hush();say('Les jeux sont faits.');
  const rnvp=()=>say('Rien ne va plus !');
  if(W&&W.spin)await W.spin(n,rnvp);else{await wait(1500);rnvp();await wait(2500)}
  const net=S.pl.map(()=>0),st=S.pl.map(()=>0),plein=RL.bets.find(b=>b.k==='n'+n&&S.pl[b.p]);
@@ -571,7 +688,7 @@ function clack(v){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.we
  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2400+Math.random()*1800;f.Q.value=2.5;const g=ac.createGain();g.gain.value=Math.min(1,v*2.2);s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
 async function initRoulette(){if(W||!window.THREE)return;W={};try{await document.fonts.load('800 64px Outfit')}catch(e){}
  try{const T=THREE,wrap=$('#rstage'),cv=document.createElement('canvas');wrap.prepend(cv);
- const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,2,.05,60),lin=c=>new T.Color(c).convertSRGBToLinear();
  const MS=(c,r,m,x)=>new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:r,metalness:m},x||{}));
  const MP=(c,r,m,x)=>new T.MeshPhysicalMaterial(Object.assign({color:lin(c),roughness:r,metalness:m,clearcoat:1,clearcoatRoughness:.07},x||{}));
@@ -653,7 +770,7 @@ function route(){const v=location.hash==='#roulette'?'rl':'bj';if(v===VIEW)retur
  else{for(const b of RL.bets)if(S.pl[b.p])S.pl[b.p].bank+=b.a;RL.bets=[];rlClearRes()}
  $('#bjv').hidden=$('#bar').hidden=v!=='bj';$('#rlv').hidden=$('#rbar').hidden=v!=='rl';
  document.querySelectorAll('.tabs a,.game button').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
- try{speechSynthesis.cancel()}catch(e){}
+ hush();
  if(v==='rl'){initRoulette();if(RL.sel>=S.pl.length)RL.sel=0;rlRender();say('Bienvenue à la roulette. Faites vos jeux, mesdames et messieurs.')}else{render();say('Faites vos jeux, mesdames et messieurs.')}
  save()}
 addEventListener('hashchange',route);
@@ -668,9 +785,9 @@ function stTxt(p){if(!p.id)return'';const open=VIEW==='bj'?S.ph==='bet':!RL.spin
 function snap(){const cv=c=>c.up?[c.r,c.s]:0;return{v:VIEW,ph:S.ph,busy:S.busy,turn:S.turn,insP:S.insP?S.pl.indexOf(S.insP):-1,msg:S.msg||'',start:S.start,d:S.d.map(cv),dv:totalTxt(S.d),
  pl:S.pl.map((p,i)=>({id:p.id||'',name:p.name,g:p.g,hair:p.hair,skin:p.skin,bank:p.bank,bet:p.bet,ready:!!p.ready,online:p.online!==false,ins:p.ins||0,insNet:p.insNet==null?null:p.insNet,last:S.last[i]||0,
   hands:p.hands.map(h=>({c:h.cards.map(cv),t:totalTxt(h.cards),bet:h.bet,res:h.res||'',k:h.k||'',net:h.net||0,sa:!!h.sa,dbl:!!h.dbl,sp:!!h.split})),
-  rb:RL.bets.filter(b=>b.p===i).map(b=>[b.k,b.a]),rlast:RL.last.some(b=>b.p===i),rnet:RL.net&&RL.net[i]!=null?RL.net[i]:null,gage:p.gage||'',gn:p.gn||0})),
+  rb:RL.bets.filter(b=>b.p===i).map(b=>[b.k,b.a]),rlast:RL.last.some(b=>b.p===i),rnet:RL.net&&RL.net[i]!=null?RL.net[i]:null,gage:p.gage||''})),
  rl:{spin:RL.spin,res:RL.res,hist:RL.hist.slice(0,8)},
- race:BK.st?{target:BK.st.target,target2:BK.st.target2||1500,start:BK.st.start,top:ranking().map(x=>[x.n,x.pts,x.gifts])}:null,
+ race:BK.st?{target:BK.st.target,target2:BK.st.target2||1000,start:BK.st.start,top:ranking().map(x=>[x.n,x.pts,x.gifts])}:null,
  guests:null,need:NET.started?0:NET.need,nwin:BK.st?BK.st.win.length:0,lastwin:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].name:''}}
 function pushState(){if(!NET.ch||!NET.ok){clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}},60);return}clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}try{NET.ch.send({type:'broadcast',event:'state',payload:snap()})}catch(e){}},60)}
 function refreshAll(){if(VIEW==='rl')rlRender();else render();if(!$('#room').hidden)roomList();roomBadge()}
@@ -708,7 +825,7 @@ function onJoin(m){if(!m||typeof m.id!=='string'||!m.id)return;const id=m.id.sli
  save();refreshAll();pushState()}
 function onAct(m){if(!m||typeof m.id!=='string')return;const i=S.pl.findIndex(q=>q.id===m.id);if(i<0)return;const p=S.pl[i];p.online=true;const v=+m.v;
  if(m.a==='leave'){if(idle()&&!(S.ph==='bet'&&p.bet)&&!RL.bets.some(b=>b.p===i)){bkSync();S.pl.splice(i,1);S.last.splice(i,1);for(const L of[RL.bets,RL.last])for(let j=L.length-1;j>=0;j--){if(L[j].p===i)L.splice(j,1);else if(L[j].p>i)L[j].p--}RL.sel=0;say(p.name+' quitte la table.');setTimeout(gageShow,0);save();refreshAll();try{NET.ch.send({type:'broadcast',event:'deny',payload:{id:m.id,why:'Vous avez quitté la table.',left:1}})}catch(e){}if(BK.st)bkSend('bseat',{tid:BK.tid,names:myGuests()})}pushState();return}
- if(m.a==='gok'||m.a==='gnew'){m.a==='gok'?gageDone(p):gageNew(p);return pushState()}
+ if(m.a==='gok'){gageDone(p);return pushState()}
  if(VIEW==='bj'){switch(m.a){
   case'bet':if(S.ph==='bet'&&CH.includes(v)&&p.bank>=v){p.bank-=v;p.bet+=v;p.ready=false;snd('chip');render()}break;
   case'clr':if(S.ph==='bet'){p.bank+=p.bet;p.bet=0;p.ready=false;render()}break;
@@ -732,13 +849,14 @@ function checkReady(){const rem=S.pl.filter(p=>p.id&&p.online!==false);if(!rem.l
 function kick(i){if(!canKick()||!S.pl[i])return;S.pl.splice(i,1);RL.sel=0;S.last=[];RL.last=[];save();refreshAll();pushState()}
 // ================= SOIRÉE : invités et course aux points =================
 const SKEY='casino-soiree';let SO=null;try{SO=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+if(SO&&SO.target===500&&(SO.target2||1500)===1500){SO.target=350;SO.target2=1000;try{localStorage.setItem(SKEY,JSON.stringify(SO))}catch(e){}} // anciens paliers mémorisés sur la télé
 const BK={ch:null,code:'',st:null,tid:Math.random().toString(36).slice(2,8),seat:{},round:0,nwin:-1,sent:{},pend:false};
 const saveSO=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SO))}catch(e){}};
 const startPts=()=>BK.st?BK.st.start:S.start;
 const findGuest=n=>{if(!BK.st)return null;const k=String(n||'').trim().toLowerCase();return Object.keys(BK.st.g).find(x=>x.toLowerCase()===k)||null};
 function myGuests(){return S.pl.filter(p=>p.guest).map(p=>p.guest)}
 function bkOwnState(){const now=Date.now(),seat={};for(const[n,s]of Object.entries(BK.seat))if(now-s.t<10000)seat[n]=s.tid;for(const n of myGuests())seat[n]=BK.tid;
- return{g:SO.g,round:SO.round,start:SO.start,target:SO.target,target2:SO.target2||1500,win:SO.win,seat,code:SO.code}}
+ return{g:SO.g,round:SO.round,start:SO.start,target:SO.target,target2:SO.target2||1000,win:SO.win,seat,code:SO.code}}
 function bkSend(ev,p){if(BK.ch)try{BK.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}
 function bkPublish(){if(!SO||!SO.bank)return;BK.st=bkOwnState();bkSend('bstate',BK.st);bkReceived()}
 function bankApply(m){if(!SO||!SO.bank||!m||typeof m.name!=='string')return;const nm=m.name.trim().slice(0,14);if(!nm)return;const pts=Math.max(0,Math.round(+m.pts*10)/10);if(!isFinite(pts))return;
@@ -746,7 +864,7 @@ function bankApply(m){if(!SO||!SO.bank||!m||typeof m.name!=='string')return;cons
  if(!g&&typeof m.from==='string'&&SO.g[m.from]&&m.from!==nm){g=SO.g[nm]=SO.g[m.from];delete SO.g[m.from];delete BK.seat[m.from]}
  if(!g){if(Object.keys(SO.g).length>=300)return;g=SO.g[nm]={pts:SO.start,rb:0,gifts:0}}if(id)g.id=id;
  if(g.pts<1&&pts>g.pts)g.rb=(g.rb||0)+1;g.pts=pts;g.gifts=g.gifts||0;
- const T=[SO.target,SO.target2||1500];if(g.gifts<2&&pts>=T[g.gifts]){g.gifts++;SO.win.push({round:SO.win.length+1,n:g.gifts,name:nm,pts})}
+ const T=[SO.target,SO.target2||1000];if(g.gifts<2&&pts>=T[g.gifts]){g.gifts++;SO.win.push({round:SO.win.length+1,n:g.gifts,name:nm,pts})}
  saveSO();bkPublish()}
 function bkOpen(){if(!SO||!window.supabase)return;const code=SO.bank?SO.code:SO.link;if(!code)return;if(BK.ch&&BK.code===code)return;
  if(BK.ch)try{NET.sb.removeChannel(BK.ch)}catch(e){}
@@ -766,14 +884,14 @@ function applyReset(){if(!BK.pend||!idle()||!BK.st)return;BK.pend=false;const s=
  S.pl.forEach((p,i)=>{if(!p.guest)return;p.bet=0;p.bank=s;BK.sent[p.guest]=s});RL.bets=RL.bets.filter(b=>!S.pl[b.p]||!S.pl[b.p].guest);
  say(`Nouvelle manche ! Tout le monde repart à ${s} points. Premier à ${BK.st.target} points gagne.`);save();refreshAll()}
 const GL={};
-function nextT(gifts){return gifts>=2?0:gifts?BK.st.target2||1500:BK.st.target}
+function nextT(gifts){return gifts>=2?0:gifts?BK.st.target2||1000:BK.st.target}
 function gauge(p){if(!BK.st||!p.guest)return'';const e=BK.st.g[p.guest],gifts=e&&e.gifts||0,t=nextT(gifts),v=BK.sent[p.guest]!=null?BK.sent[p.guest]:p.bank,b=t?Math.max(0,Math.min(100,v/t*100)):100,a=GL[p.guest]!=null?GL[p.guest]:b;GL[p.guest]=b;
  return`<span class="gauge${t&&b>=80?' hot':''}${!t?' full':''}" style="--a:${a}%;--b:${b}%" title="${fmt(v)} points"><u></u><em>${'🎁'.repeat(gifts)}${gifts?' ':''}${t?fmt(v)+' / '+fmt(t):'2 cadeaux · '+fmt(v)}</em></span>`}
 function ranking(){if(!BK.st)return[];return Object.entries(BK.st.g).map(([n,g])=>({n,pts:g.pts,rb:g.rb||0,gifts:g.gifts||0,seat:BK.st.seat&&BK.st.seat[n]})).sort((a,b)=>b.pts-a.pts||a.n.localeCompare(b.n))}
 function raceBar(){const el=$('#race');if(!BK.st){el.hidden=true;return}el.hidden=false;const r=ranking(),n=BK.st.win.length;
- el.innerHTML=`<b>Cadeaux à ${fmt(BK.st.target)} et ${fmt(BK.st.target2||1500)} pts</b><span class="goal">${n?`🎁 ${n} cadeau${n>1?'x':''} gagné${n>1?'s':''}`:'2 cadeaux max par joueur'}</span>${r.slice(0,6).map((x,k)=>{const t=nextT(x.gifts);return`<span class="rk"><i>${k+1}</i>${'🎁'.repeat(x.gifts)}${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${t?Math.min(100,x.pts/t*100):100}%"></u></span>`}).join('')}<button class="ghost" data-a="soiree">Classement</button>`}
-function showWin(w){if(!w)return;$('#wtxt').textContent=`${w.n===2?'Deuxième cadeau':'Premier cadeau'} · ${fmt(w.pts)} points ! À toi de chercher ton cadeau,`;$('#wname').textContent=w.name+' !';$('#win').hidden=false;
- say(`Bravo ${w.name} ! ${fmt(w.pts)} points ! À toi de chercher ton cadeau. Tire un indice !`);snd('win');fireworks(14000);confetti($('#win .rbox'),160);setTimeout(()=>confetti($('#win .rbox'),140),1200);
+ el.innerHTML=`<b>Cadeaux à ${fmt(BK.st.target)} et ${fmt(BK.st.target2||1000)} pts</b><span class="goal">${n?`🎁 ${n} cadeau${n>1?'x':''} gagné${n>1?'s':''}`:'2 cadeaux max par joueur'}</span>${r.slice(0,6).map((x,k)=>{const t=nextT(x.gifts);return`<span class="rk"><i>${k+1}</i>${'🎁'.repeat(x.gifts)}${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${t?Math.min(100,x.pts/t*100):100}%"></u></span>`}).join('')}<button class="ghost" data-a="soiree">Classement</button>`}
+function showWin(w){if(!w)return;$('#wtxt').textContent=`${w.n===2?'Deuxième cadeau':'Premier cadeau'} · ${fmt(w.pts)} points !`;$('#wname').textContent=w.name+' !';$('#win').hidden=false;
+ say(`Bravo ${w.name} ! ${fmt(w.pts)} points ! Va tirer un papier dans le pot à cadeaux !`);snd('win');fireworks(14000);confetti($('#win .rbox'),160);setTimeout(()=>confetti($('#win .rbox'),140),1200);
  clearTimeout(showWin.t);showWin.t=setTimeout(()=>{$('#win').hidden=true},30000)}
 function fireworks(ms){const cv=$('#fw'),x=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const end=performance.now()+ms,P=[],R=[],C=['#e6bb5c','#fff1c1','#ff4d6d','#ffffff','#5aa9ff','#7be0a0','#ff9f1c'];
  cancelAnimationFrame(fireworks.raf);let last=0;
@@ -785,16 +903,16 @@ function fireworks(ms){const cv=$('#fw'),x=cv.getContext('2d');if(matchMedia('(p
   for(let k=P.length-1;k>=0;k--){const p=P[k];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.l-=.011;if(p.l<=0){P.splice(k,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,7);x.fill()}
   x.globalAlpha=1;if(t<end||P.length||R.length)fireworks.raf=requestAnimationFrame(step);else x.clearRect(0,0,cv.width,cv.height)};
  fireworks.raf=requestAnimationFrame(step)}
-function soList(){const r=ranking();$('#solist').innerHTML=!BK.st?'<p>La soirée démarre au premier joueur assis (bouton « Téléphones »).</p>':`<p>Départ ${BK.st.start} pts · cadeaux à ${BK.st.target} et ${BK.st.target2||1500} pts · 2 maximum par joueur${SO&&SO.bank?` · code banque <b class="gold">${esc(SO.code)}</b>`:' · reliée à la banque '+esc(SO.link)}</p>
+function soList(){const r=ranking();$('#solist').innerHTML=!BK.st?'<p>La soirée démarre au premier joueur assis (bouton « Téléphones »).</p>':`<p>Départ ${BK.st.start} pts · cadeaux à ${BK.st.target} et ${BK.st.target2||1000} pts · 2 maximum par joueur${SO&&SO.bank?` · code banque <b class="gold">${esc(SO.code)}</b>`:' · reliée à la banque '+esc(SO.link)}</p>
  <ol class="lb">${r.map(x=>`<li><b>${'🎁'.repeat(x.gifts)} ${esc(x.n)}</b><span>${fmt(x.pts)} pts${x.rb?` · ${x.rb} recave${x.rb>1?'s':''}`:''}</span><small>${x.seat?(x.seat===BK.tid?'à cette table':'à l\'autre table'):''}</small></li>`).join('')}</ol>
  ${BK.st.win.length?`<p class="gold">Gagnants : ${BK.st.win.map(w=>esc(w.name)+(w.n===2?' (2e)':'')).join(' · ')}</p>`:''}`}
 function openSoiree(){$('#soiree').hidden=false;const b=!SO||SO.bank;$('#somode').value=SO&&!SO.bank?'link':'bank';soMode();
- if(SO&&SO.bank){$('#sostart').value=SO.start;$('#sotarget').value=SO.target;$('#sotarget2').value=SO.target2||1500}
+ if(SO&&SO.bank){$('#sostart').value=SO.start;$('#sotarget').value=SO.target;$('#sotarget2').value=SO.target2||1000}
  if(SO&&!SO.bank)$('#solink').value=SO.link||'';soList()}
 function soMode(){const b=$('#somode').value==='bank';$('#sobank').hidden=!b;$('#solinkbox').hidden=b}
-function soNew(){return{bank:true,code:String(1000+Math.random()*9000|0),g:{},round:1,start:50,target:500,target2:1500,win:[]}}
+function soNew(){return{bank:true,code:String(1000+Math.random()*9000|0),g:{},round:1,start:50,target:350,target2:1000,win:[]}}
 function soEnsure(){if(SO&&SO.link&&!SO.bank)return;if(!SO){SO=soNew();saveSO()}BK.st=bkOwnState();BK.round=SO.round;if(BK.nwin<0)BK.nwin=SO.win.length;bkOpen();bkPublish()}
-function soSave(){const start=Math.max(1,+$('#sostart').value||50),target=Math.max(start+1,+$('#sotarget').value||500),target2=Math.max(target+1,+$('#sotarget2').value||1500);
+function soSave(){const start=Math.max(1,+$('#sostart').value||50),target=Math.max(start+1,+$('#sotarget').value||350),target2=Math.max(target+1,+$('#sotarget2').value||1500);
  if(!SO||!SO.bank)SO=soNew();const fresh=!Object.keys(SO.g).length;SO.target=target;SO.target2=target2;if(fresh||SO.start!==start){for(const g of Object.values(SO.g))if(g.pts===SO.start)g.pts=start;SO.start=start}saveSO();
  $('#somsg').textContent=window.supabase?`Enregistré. Code de la banque pour l'autre télé : ${SO.code}`:'Enregistré. Sans internet, la seconde table ne pourra pas se relier.';
  BK.st=bkOwnState();BK.round=SO.round;if(BK.nwin<0)BK.nwin=SO.win.length;bkOpen();bkPublish();soMode()}
@@ -815,19 +933,19 @@ const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 async function persoUnlock(pw){const[sa,iv,ct]=PERSO_BLOB.split('.').map(x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)));
  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pw).trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:sa,iterations:200000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
- PERSO=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct)));try{localStorage.setItem('casino-perso',JSON.stringify(PERSO))}catch(e){}}
+ PERSO=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct)));try{localStorage.setItem('casino-perso',JSON.stringify(PERSO))}catch(e){}vxPerso()}
 const GEN={
  idle:["Allez {n}, tu dors ou quoi ?","{n}, on n'attend plus que toi ! Le champagne va tiédir.","Ho ho, {n} ? Les jetons ne vont pas se miser tout seuls.","{n}, minuit approche… faut se décider !","Tout le monde est prêt sauf {n}. Pas de pression… enfin, un peu."],
  turn:["{n}, carte ou pas carte ? Le suspense est insoutenable.","Allez {n}, tu dors ou quoi ? C'est à toi !","{n}, réfléchir c'est bien, jouer c'est mieux.","On a le temps… jusqu'à l'année prochaine, {n} !"],
  bj:["Blackjack pour {n} ! La chance du Nouvel An !","Blackjack d'entrée pour {n} ! Tu as triché ou quoi ?","{n} sort le Blackjack ! La banque pleure."],
- bust:["Oh {n}… {t} ! Un peu trop gourmand, celle-là.","{n} saute avec {t}. La gourmandise est un vilain défaut !","{t} ! {n}, on a dit 21, pas {t} !"],
+ bust:["Oh {n}… {t} ! Un peu trop gourmand, celle-là.","{n} saute ! {t}… La gourmandise est un vilain défaut !","{t} ! {n}, on a dit 21, pas {t} !"],
  greedy:["Tirer à {prev}, sérieusement {n} ? Et voilà, {t} !","{n} avait {prev} et en voulait encore… {t}, perdu !","{prev}, c'était bien pourtant {n}… {t}, trop gourmand !"],
  dbust:["{t}, la banque saute ! Ce n'est pas mon soir.","{t} ! La banque saute… le patron va me tuer.","{t}, je saute ! Profitez-en, ça n'arrivera pas deux fois."],
  dwin:["{n} double et gagne ! Quel culot !","Doublé et gagné ! {n}, tu as des nerfs d'acier."],
  dlose:["{n} a doublé… et perdu. Ça pique !","Le doublé de {n} tombe à l'eau. Courage !"],
  win:["Bien joué {n}, la banque paie.","{n} gagne ! Joli coup."],
  plein:["Plein sur le {x} ! {n}, tu lis dans la bille ?","Le {x} ! {n} touche le plein, 35 fois la mise !"],
- broke:["{n} est à sec… heureusement, la maison fait crédit : recave !","Plus un jeton pour {n}. Une recave, et on repart !"]};
+ broke:["{n} est à sec… Heureusement, un petit gage et on repart !","Plus un jeton pour {n}. Ça sent le gage !"]};
 const pick=a=>a[Math.random()*a.length|0],fill=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
 function who(p){return PERSO&&PERSO.people&&PERSO.people[norm(p.name)]||null}
 function quip(ev,p,v){const w=who(p),vars=Object.assign({n:p.name},w?{p:w.p,k:w.k}:{},v||{});const map={turn:'idle',greedy:'bust',dwin:'win'};
@@ -843,20 +961,18 @@ setInterval(()=>{if(!S.pl.some(p=>p.id))return;const now=Date.now();
 function persoStatus(){const el=$('#sopws');if(el)el.textContent=PERSO?`Croupier blagueur activé : il connaît ${new Set(Object.values(PERSO.people).map(x=>x.n)).size} invités.`:'Blagues générales seulement (mot de passe non saisi).'}
 
 // ================= GAGES (recave) =================
-const GAGES={
- all:["Chante le refrain d'une chanson choisie par la table.","Imite le croupier pendant 10 secondes.","Fais 10 squats en comptant à voix haute.","Raconte ta meilleure blague (la table juge !).","Danse 15 secondes sans musique.","Imite un animal, les autres doivent deviner.","Dis « Bonne année » dans trois langues.","Fais un compliment sincère à chaque joueur.","Parle avec l'accent marseillais jusqu'à la prochaine donne.","Fais une déclaration d'amour… à la banque.","Sers à boire à la personne de ton choix.","Mime un film, la table doit deviner le titre.","Fais ta meilleure imitation d'un présentateur météo.","Raconte ton meilleur souvenir de l'année."],
- couple:["Un bisou et un mot doux à {p} !","Dis trois qualités de {p}, sans hésiter.","Déclare ta flamme à {p}… à genoux !","Chante une chanson d'amour à {p} (juste le refrain).","Raconte votre premier rendez-vous, à {p} et toi.","Fais un slow de 15 secondes avec {p}."],
- solo:["Un bisou et un mot doux à ton ou ta chéri(e) !","Dis trois qualités de la personne à ta droite."],
- celib:["Montre ta meilleure technique de drague… sur le croupier.","Fais une déclaration enflammée à la bouteille de champagne.","Décris ta partenaire idéale en trois mots. La table valide !"]};
-function drawGage(p){const w=who(p);let L;
- if(w&&w.p&&Math.random()<.55)L=GAGES.couple.map(t=>t.replace(/\{p\}/g,w.p));else if(w&&w.tag==='celib'&&Math.random()<.5)L=GAGES.celib;else L=GAGES.all.concat(w?[]:GAGES.solo);
- let t;do t=pick(L);while(t===p.gage&&L.length>1);return t}
-function gageAsk(p){if(p.gage)return;p.gage=drawGage(p);p.gn=0;say(`${p.name} n'a plus de jetons ! Pour se refaire, un gage : ${p.gage}`);gageShow();pushState()}
-function gageNew(p){if(!p.gage||(p.gn||0)>=2)return;p.gn=(p.gn||0)+1;p.gage=drawGage(p);say(`Nouveau gage pour ${p.name} : ${p.gage}`);gageShow();pushState()}
-function gageDone(p){if(!p.gage)return;p.gage='';p.gn=0;p.bank+=startPts();save();say(pick([`Gage réussi ! ${p.name} récupère ${fmt(startPts())} points.`,`Bravo ${p.name}, la banque est bonne joueuse : ${fmt(startPts())} points !`,`Gage validé ! ${p.name} remonte en selle avec ${fmt(startPts())} points.`]));
+// pot animé : les papiers remuent, l'un d'eux sort
+function potH(k){const g=k==='gage',a=g?'#e86ad0':'#f3cf77',b=g?'#7d1f6d':'#a8731f',c=g?'#3a1032':'#5a3a0c',pc=g?['#fff','#ffd9f5','#f7b6e6']:['#fff','#fff0c4','#ffdc8a'];
+ return`<span class="pot" role="img" aria-label="Pot ${g?'à gages':'à cadeaux'}"><svg viewBox="0 0 240 262"><g class="sh1"><g>${[[78,112,-24],[104,100,-8],[134,102,12],[160,114,26],[120,112,3]].map(([x,y,r],i)=>`<g class="pk"><rect x="${x-15}" y="${y-20}" width="30" height="46" rx="3" fill="${pc[i%3]}" stroke="rgba(0,0,0,.25)" transform="rotate(${r} ${x} ${y})"/></g>`).join('')}</g>
+ <path d="M48 128 Q34 186 62 240 Q66 250 80 250 L160 250 Q174 250 178 240 Q206 186 192 128Z" fill="${b}" stroke="${a}" stroke-width="4"/><path d="M62 140 Q52 188 74 236" stroke="#fff" stroke-opacity=".35" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <rect x="42" y="116" width="156" height="20" rx="10" fill="${a}"/><rect x="58" y="166" width="124" height="44" rx="8" fill="${c}" stroke="${a}" stroke-width="2"/><text x="120" y="197" text-anchor="middle" font-family="Limelight,serif" font-size="${g?28:23}" fill="#fff3c9">${g?'GAGES':'CADEAUX'}</text></g>
+ <g class="up"><rect x="82" y="14" width="76" height="66" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M82 47H158" stroke="rgba(0,0,0,.12)" stroke-width="2"/><text x="120" y="62" text-anchor="middle" font-size="40">${g?'🎭':'🎁'}</text></g></svg></span>`}
+$('#gpot').innerHTML=potH('gage');$('#wpot').innerHTML=potH('cadeau');
+function gageAsk(p){if(p.gage)return;p.gage='pot';say(`${p.name} n'a plus de jetons ! Va tirer un papier dans le pot à gages !`);gageShow();pushState()}
+function gageDone(p){if(!p.gage)return;p.gage='';p.bank+=startPts();save();say(pick([`Gage réussi ! ${p.name} récupère ${fmt(startPts())} points.`,`Bravo ${p.name}, la banque est bonne joueuse : ${fmt(startPts())} points !`,`Gage validé ! ${p.name} remonte en selle avec ${fmt(startPts())} points.`]));
  const st=document.querySelectorAll(VIEW==='bj'?'.seat':'.rp'),i=S.pl.indexOf(p);if(st[i])confetti(st[i],40);gageShow();VIEW==='bj'?render():rlRender();pushState()}
 function gageShow(){const el=$('#gage'),q=S.pl.findIndex(p=>p.gage);if(q<0){el.hidden=true;return}const p=S.pl[q];el.hidden=false;
- $('#gname').textContent=p.name;$('#gtxt').textContent=p.gage;$('#gpts').textContent=fmt(startPts());el.dataset.i=q;$('#gnew').disabled=(p.gn||0)>=2}
+ $('#gname').textContent=p.name;$('#gpts').textContent=fmt(startPts());el.dataset.i=q}
 
 // Retour (bouton ou touche Retour de la télécommande) : ferme la fenêtre ouverte au lieu de quitter la page
 function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&&!m.hidden){if(id==='#gage')return true;m.hidden=true;return true}}
@@ -864,13 +980,15 @@ function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&
  if($('#setup').hidden){openSetup();return true}return false}
 try{history.pushState({casino:1},'');addEventListener('popstate',()=>{goBack();history.pushState({casino:1},'')})}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&goBack())e.preventDefault()});
-window.CASINO={S,RL,NET,BK};setInterval(pushState,3000);
+vxLoad();
+window.CASINO={S,RL,NET,BK,VX,r:render,say,vsegs,gageAsk};setInterval(pushState,3000);
 setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.pl[S.turn.p];if(p&&p.id&&p.online===false){p.off=(p.off||0)+1;if(p.off>=4){p.off=0;say(`${p.name} n'est plus connecté : il reste.`);stand()}}}
  else if(S.ph==='ins'&&S.insP&&S.insP.id&&S.insP.online===false&&S.ask){const f=S.ask;S.ask=null;f(false)}},2000);
 
 const sv=load();if(sv){S.voice=sv.voice!==false;S.vname=sv.vname||'';S.snd=sv.snd!==false;if(sv.start)$('#cave').value=String(sv.start)}
 hdr();render();openSetup();init3d();fillVoices();route();
-if(/[?&]demo=cadeau/.test(location.search)){$('#setup').hidden=true;const two=/cadeau2/.test(location.search);setTimeout(()=>showWin({name:'Morgan',pts:two?1540:520,n:two?2:1}),1800)}
+if(/[?&]demo=gage/.test(location.search)){$('#setup').hidden=true;setTimeout(()=>{S.pl=[{name:'Morgan',bank:0,bet:0,hands:[],g:'h',hair:0,skin:0}];gageAsk(S.pl[0])},1800)}
+if(/[?&]demo=cadeau/.test(location.search)){$('#setup').hidden=true;const two=/cadeau2/.test(location.search);setTimeout(()=>showWin({name:'Morgan',pts:two?1040:365,n:two?2:1}),1800)}
 $('#vsel').addEventListener('change',e=>{S.vname=e.target.value;save();fillVoices();try{speechSynthesis.cancel()}catch(x){}speak('Bonsoir, et bienvenue à ma table.')});
 }
 </script>
