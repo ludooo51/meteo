@@ -1,15 +1,16 @@
 """Fabrique la voix du croupier (site/casino/voice.bin et voice-p.bin).
-Usage : python casino_voice.py <modele piper .onnx> <perso.json>
+Usage : python casino_voice.py <perso.json>
 perso.json (prénoms, blagues) reste hors dépôt : voice-p.bin est chiffré avec une clé tirée de son contenu.
-À relancer si une phrase du croupier change dans site/casino/index.html. Besoin : piper-tts, cryptography, node, ffmpeg.
+À relancer si une phrase du croupier change dans site/casino/index.html. Besoin : qwen-tts, num2words, cryptography, node, ffmpeg ; environ 1 h 30 sur 4 cœurs (reprend où il s'était arrêté).
 """
-import sys, re, json, struct, hashlib, os, subprocess, tempfile, wave, unicodedata, itertools
-from concurrent.futures import ThreadPoolExecutor
-from piper_tts import PiperVoice, SynthesisConfig
+import sys, re, json, struct, hashlib, os, subprocess, tempfile, unicodedata, itertools
+import time, torch, soundfile as sf
+from num2words import num2words
+from qwen_tts import Qwen3TTSModel
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "casino")
-model, perso = sys.argv[1], json.load(open(sys.argv[2], encoding="utf8"))
+perso = json.load(open(sys.argv[1], encoding="utf8"))
 html = open(D + "/index.html", encoding="utf8").read()
 def js(name):
     i = html.index(f"const {name}={{"); j = html.index("]};", i) + 2
@@ -56,30 +57,40 @@ priv = {k: v for k, v in priv.items() if k not in pub}
 print(len(pub), "phrases publiques,", len(priv), "privées", flush=True)
 json.dump([pub, priv], open(tempfile.gettempdir() + "/voice-list.json", "w"), ensure_ascii=False)
 
-SAY = [(r"Blackjack", "Blak-djak")]
-V = PiperVoice.load(model); cfg = SynthesisConfig(length_scale=1.06, noise_scale=.6, noise_w_scale=.75)
-CACHE = tempfile.gettempdir() + "/casino-voix"; os.makedirs(CACHE, exist_ok=True)
-def clip(item):
-    k, t = item
-    c = f"{CACHE}/{hashlib.md5(t.encode()).hexdigest()}.ogg"
-    if not os.path.exists(c): b = make(t); open(c, "wb").write(b)
-    return k, open(c, "rb").read()
-def make(t):
-    for a, b in SAY: t = re.sub(a, b, t)
-    t = re.sub(r"[«»()]", "", t).replace("…", "...").strip()
-    if t[-1] not in ".!?,": t += "."
-    with tempfile.TemporaryDirectory() as d:
-        with wave.open(d + "/a.wav", "wb") as w: V.synthesize_wav(t, w, syn_config=cfg)
-        cut = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.02"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", d + "/a.wav", "-af", f"{cut},areverse,{cut.replace('0.02','0.12')},areverse,loudnorm=I=-15:TP=-1:LRA=7",
-                        "-ar", "24000", "-ac", "1", "-c:a", "libopus", "-b:a", "28k", "-application", "voip", d + "/a.ogg"], check=True)
-        return open(d + "/a.ogg", "rb").read()
+# Voix inventée de toutes pièces par Qwen3-TTS VoiceDesign (« baryton, quarante ans, chaleureux et malicieux ») : ce n'est la voix de personne.
+REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "casino_voix.flac")
+REFT = "Mesdames et messieurs, bonsoir et bienvenue à ma table ! Installez-vous confortablement, je m'occupe de tout. Alors, on joue, ou on admire la décoration ? Allez, faites vos jeux... Rien ne va plus !"
+CACHE = os.environ.get("CASINO_CACHE", tempfile.gettempdir() + "/casino-voix2"); os.makedirs(CACHE, exist_ok=True)
+path = lambda t: f"{CACHE}/{hashlib.md5(t.encode()).hexdigest()}"
+def spoken(t):
+    t = re.sub(r"\d+", lambda m: num2words(int(m[0]), lang="fr"), t).replace("Blackjack", "Black Jack").replace("…", "...").strip()
+    t = re.sub(r"[«»()]", "", t); t = t[0].upper() + t[1:]
+    return t if t[-1] in ".!?" else t.rstrip(",: ") + "."
+def ogg(t):
+    cut = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path(t) + ".wav", "-af", f"{cut},areverse,{cut.replace('0.03','0.14')},areverse,loudnorm=I=-15:TP=-1:LRA=9",
+                    "-ar", "24000", "-ac", "1", "-c:a", "libopus", "-b:a", "32k", path(t) + ".ogg"], check=True)
+def make(todo, seed=1):
+    global M, PR
+    if not todo: return
+    if "M" not in globals():
+        torch.set_num_threads(os.cpu_count()); M = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-0.6B-Base", device_map="cpu", dtype=torch.bfloat16)
+        PR = M.create_voice_clone_prompt(ref_audio=REF, ref_text=REFT)
+    torch.manual_seed(seed); todo = sorted(todo, key=lambda t: len(spoken(t))); t0 = time.time()
+    for i in range(0, len(todo), 8):
+        b = todo[i:i + 8]; tx = [spoken(t) for t in b]
+        w, sr = M.generate_voice_clone(text=tx, language=["French"] * len(b), voice_clone_prompt=PR, max_new_tokens=int(18 + max(map(len, tx)) * 1.1))
+        for t, x in zip(b, w): sf.write(path(t) + ".wav", x, sr); ogg(t)
+        print(i + len(b), "/", len(todo), round(time.time() - t0), "s", flush=True)
 def pack(m):
-    with ThreadPoolExecutor(4) as ex: L = list(ex.map(clip, m.items()))
+    L = [(k, open(path(t) + ".ogg", "rb").read()) for k, t in m.items()]
     ix, blob = [], b""
     for k, b in L: ix.append([k, len(blob), len(b)]); blob += b
     j = json.dumps(ix, separators=(",", ":")).encode()
     return struct.pack("<I", len(j)) + j + blob
+first = [t for t in priv.values() if re.search("Ludo|Alicia", t)]
+for grp in (pub.values(), first, priv.values()): make([t for t in dict.fromkeys(grp) if not os.path.exists(path(t) + ".ogg")])
+if "--clips" in sys.argv: sys.exit()
 open(D + "/voice.bin", "wb").write(pack(pub))
 kb = hashlib.sha256(json.dumps(perso["lines"], ensure_ascii=False, separators=(",", ":")).encode()).digest(); iv = os.urandom(12)
 open(D + "/voice-p.bin", "wb").write(iv + AESGCM(kb).encrypt(iv, pack(priv), None))
