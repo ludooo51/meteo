@@ -188,6 +188,12 @@ nav{flex-wrap:nowrap;gap:6px}nav button,nav select{min-height:0;height:max(30px,
 .seat .cards{min-height:calc(var(--cw)*1.4);padding:0}.spot{width:13vh;height:13vh;font-size:max(12px,2.4vh)}.tel .seat .chips,.tel .seat .row,.tel #bar,.tel .keys{display:none}
 .chip{width:40px;height:40px;font-size:12px}
 .tel #rbar{display:none}.tel .rframe{padding:6px;border-radius:18px;max-width:none;margin:0 8px}.tel #rstage{height:38vh}.tel .rsay{margin:.4vh 16px;font-size:max(15px,2.9vh);line-height:1.2;min-height:1.2em}.tel #rplayers{gap:6px;flex-wrap:nowrap}.tel .rp{padding:2px 10px 2px 3px;gap:6px;line-height:1.1;font-size:max(12px,2.3vh)}.tel .rp .av{width:7vh;height:7vh}.tel .rp small{font-size:max(11px,2vh)}.tel .rp .gauge{min-width:90px;margin-top:1px}.tel #layout{grid-template-rows:repeat(3,4.7vh) 4.2vh 4.2vh;margin:.6vh auto 0;padding:4px;border-width:4px;border-radius:12px}.tel .cell{font-size:max(12px,2.6vh)}.tel .dia{height:14px}
+.tel details{display:none}body:has(.modal:not([hidden])){overflow:hidden;height:100vh}body.tel{overflow:hidden;height:100vh}
+.modal{padding:1.5vh 12px}
+#sf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(7,auto) 1fr;gap:1.3vh 26px;width:min(1100px,100%);max-height:97vh;padding:2.4vh 24px;align-items:center}#sf>*{grid-column:1;margin:0}#sf h2{font-size:6.4vh;line-height:1}#sf p{font-size:max(14px,2.7vh)}#sf .game button{min-height:9vh;font-size:max(16px,3.2vh)}#sf .seg button{min-height:8vh}#sf>button{min-height:9vh;padding:.6vh 14px;font-size:max(15px,2.9vh);line-height:1.15}
+#sf #names{grid-column:2;grid-row:1/span 7;gap:1.4vh;align-self:start}#sf .prow{grid-template-columns:8vh repeat(3,minmax(0,1fr));gap:.6vh 6px}#sf .prow .av{width:8vh;height:8vh}#sf .prow input{grid-column:2/-1}#sf .prow select:last-child{grid-column:auto}#sf .prow input,#sf .prow select{min-height:0;height:7.2vh;padding:0 8px;font-size:max(13px,2.5vh)}#sf>label{grid-column:2;grid-row:8;align-self:end;font-size:max(13px,2.4vh)}#sf>label select{min-height:0;height:6.6vh;width:auto;display:inline-block;padding:0 8px}
+#room .rbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2vh 28px;width:min(1000px,100%);max-height:97vh;padding:2.4vh 26px}#room .rbox>*{grid-column:2}#room #qr{grid-column:1;grid-row:1/span 9}#room h2{font-size:6vh}#room p{font-size:max(14px,2.7vh)}#room .game button{min-height:9vh}#room .row{justify-content:center}#room .url{font-size:max(12px,2.2vh)!important;overflow-wrap:anywhere}
+#soiree .rbox{max-height:97vh}
 .gauge,.gauge *{line-height:max(14px,2.6vh)!important;font-size:max(11px,2vh)!important}
 .tabs a{min-height:0!important}.tel #stage{height:52vh!important}.tel #dhand{--cw:12.5vh}.tel #dealer{margin-top:-18vh}.tel .seat{flex-flow:row wrap;align-items:center;min-height:19vh}.tel .seat .hand{width:auto;flex:1 1 0;flex-direction:row;justify-content:center;gap:8px;--cw:6.4vh;padding:2px 4px}.tel .seat .meta{flex-flow:column;gap:1px;font-size:max(12px,2.3vh)}.tel .hand .stack{display:none}.tel .gauge{min-width:0}.tel .spot{width:11vh;height:11vh}
 #bar{padding:5px}#bar button{min-height:40px}.keys{display:none}}
@@ -340,7 +346,8 @@ function barH(){
   return`<p><b>${esc(p.name)}</b>${p.hands.length>1?' · main '+(S.turn.h+1):''}</p><button class="main" data-a="hit">Carte</button><button class="main" data-a="stand">Je reste</button><button data-a="dbl" ${canD?'':'disabled'}>Doubler</button><button data-a="split" ${canS?'':'disabled'}>Séparer</button>`}
  if(S.ph==='end')return`<button class="main" data-a="new">Nouvelle donne</button>`;
  return`<p style="color:#8f8778">Le croupier joue…</p>`}
-function render(){document.body.classList.toggle('tel',S.pl.length>0&&S.pl.every(p=>p.id));
+function telMode(){const c=document.body.classList,o=S.pl.length>0&&S.pl.every(p=>p.id);if(o&&!c.contains('tel'))scrollTo(0,0);c.toggle('tel',o)}
+function render(){telMode();
  $('#dhand').innerHTML=S.d.map(cardH).join('');$('#dval').textContent=totalTxt(S.d);$('#shoeN').textContent=shoe.length;
  const se=$('#seats');se.style.setProperty('--n',S.pl.length);se.innerHTML=S.pl.map(seatH).join('');$('#bar').innerHTML=barH();
  for(const c of[...S.d,...S.pl.flatMap(p=>p.hands.flatMap(h=>h.cards))]){c.seen=true;c.flip=false}pushState()}
@@ -402,7 +409,7 @@ function newRound(){for(const p of S.pl){p.hands=[];p.ins=0;p.insNet=null;p.read
 
 function setN(n){N=n;[...$('#seg').children].forEach((b,k)=>b.classList.toggle('sel',k===n-1));for(let k=0;k<4;k++)$('#r'+k).hidden=k>=n}
 function openSetup(){const sv=load();for(let k=0;k<4;k++){const o={};$('#n'+k).value='Joueur '+(k+1);$('#g'+k).value=o.g||(k%2?'f':'h');$('#h'+k).value=String(o.hair??[0,2,1,3][k]);$('#k'+k).value=String(o.skin??[0,0,1,2][k]);prev(k)}
- setN(S.pl.length||sv?.pl?.length||4);$('#resume').hidden=!(sv&&sv.pl&&sv.pl.length)||S.pl.length>0;$('#setup').hidden=false}
+ setN(S.pl.length||sv?.pl?.length||4);$('#resume').hidden=!(sv&&sv.pl&&sv.pl.length)||S.pl.length>0;$('#setup').hidden=false;scrollTo(0,0)}
 function startGame(keep){const sv=load();
  if(keep&&sv){S.pl=sv.pl.map(p=>({id:p.id||'',guest:p.guest||'',online:false,name:p.name,bank:p.bank,bet:0,hands:[],g:p.g||'h',hair:p.hair|0,skin:p.skin|0}));S.start=Math.min(sv.start||50,50)}
  else{S.start=+$('#cave').value;S.pl=[];for(let k=0;k<N;k++){const old=S.pl[k];S.pl.push({name:$('#n'+k).value.trim()||'Joueur '+(k+1),bank:S.start,bet:0,hands:[],g:$('#g'+k).value,hair:+$('#h'+k).value,skin:+$('#k'+k).value})}}
@@ -648,7 +655,7 @@ const CELLS=(()=>{const c=[{k:'n0',t:'0',h:'1/1/4/2',v:'1/3/2/6',cl:'g'}];
  return c})();
 const hcls=n=>n===0?'g':RED.has(n)?'r':'b';
 function rlDesc(n){return n===0?'Zéro !':`Le ${n}. ${RED.has(n)?'Rouge':'Noir'}, ${n%2?'impair':'pair'} et ${n<=18?'manque':'passe'}.`}
-function rlRender(){if(VIEW!=='rl')return;document.body.classList.toggle('tel',S.pl.length>0&&S.pl.every(p=>p.id));const win=RL.res;
+function rlRender(){if(VIEW!=='rl')return;telMode();const win=RL.res;
  $('#rplayers').innerHTML=S.pl.map((p,i)=>{const st=RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0),n=RL.net?RL.net[i]:null,mood=n==null?(i===RL.sel?'think':''):n>0?(n>=30?'bj':'win'):n<0?'lose':'';
   return`<button class="rp${i===RL.sel?' sel':''}" data-a="rsel" data-i="${i}" style="--c:${PCOL[i]}"><span class="av ${mood}">${avatar(p,mood)}</span><span class="nm"><b>${esc(p.name)}</b><span>${fmt(p.bank)} pts</span><small>${n!=null?(n>0?'Gagne +'+fmt(n)+' pts':n<0?'Perd '+fmt(-n)+' pts':'Récupère sa mise'):st?'Mise '+fmt(st)+' pts':'Pas de mise'}</small>${stTxt(p)}${gauge(p)}</span><i class="pc" style="--c:${PCOL[i]}"></i></button>`}).join('');
  $('#layout').innerHTML=CELLS.map(c=>{const by={};for(const b of RL.bets)if(b.k===c.k)by[b.p]=(by[b.p]||0)+b.a;const hit=win!=null&&payout(c.k,win)>=2?' hit':'';
