@@ -97,7 +97,7 @@ nav select{min-height:40px;width:auto;max-width:210px;font-size:14px;border:2px 
 details{max-width:760px;margin:18px auto;padding:0 16px;color:#d9d1bf}
 summary{cursor:pointer;font-weight:800;color:var(--gold);min-height:44px;display:flex;align-items:center}
 details li{margin:4px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px;z-index:10}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px;z-index:10}#soiree,#gage,#win{z-index:12}#soiree .rbox{background:radial-gradient(ellipse at 50% 0%,#17945a,#0a4f2c);border:6px solid var(--rail);border-radius:24px;padding:22px;max-width:min(900px,96vw);max-height:94vh;overflow:auto}
 .modal[hidden]{display:none}
 .modal form{background:radial-gradient(ellipse at 50% 0%,#17945a,#0a4f2c);border:6px solid var(--rail);box-shadow:0 0 0 2px var(--gold);border-radius:24px;padding:22px;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px}
 .modal h2{font:400 34px/1.05 Limelight,serif;color:var(--gold);margin:0}
@@ -244,7 +244,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 <div class="row"><button class="ghost" data-a="soend">Effacer la soirée</button><button class="main" data-a="soclose">Fermer</button></div></div></div>
 <div id="gage" class="modal" hidden><div class="rbox"><div class="gift">🎭</div><p class="gk">Plus de jetons ! Le gage de</p><div id="gname"></div><p id="gtxt"></p><p class="gsub">Gage réussi = <b id="gpts">50</b> points</p><div class="row"><button class="main" data-a="gok">Gage réussi ✓</button><button class="ghost" id="gnew" data-a="gnew">Autre gage</button></div></div></div>
 <div id="win" class="modal" hidden><canvas id="fw"></canvas><div class="rbox"><div class="gift">🎁</div><p id="wtxt"></p><div id="wname"></div><p class="hunt">Tire un indice !</p><div class="row"><button class="main" data-a="wclose">Fermer</button></div></div></div>
-<div id="room" class="modal" hidden><div class="rbox"><h2>Rejoignez la table</h2><p>Chacun scanne ce code avec l'appareil photo de son téléphone.</p><div id="qr"></div><p class="code">Salle <b id="rcode"></b></p><p class="url" id="rurl"></p><div id="rlist"></div><p>Jeu sur la télé (les téléphones suivent)</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><div class="row"><button class="ghost" data-a="roomnew">Nouvelle salle</button><button class="main" data-a="roomclose">C'est parti</button></div></div></div>
+<div id="room" class="modal" hidden><div class="rbox"><h2>Rejoignez la table</h2><p>Chacun scanne ce code avec l'appareil photo de son téléphone.</p><div id="qr"></div><p class="code">Salle <b id="rcode"></b></p><p class="url" id="rurl"></p><div id="rlist"></div><p>Jeu sur la télé (les téléphones suivent)</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><div class="row"><button class="ghost" data-a="roomback">← Retour</button><button class="ghost" data-a="soiree">Invités</button><button class="ghost" data-a="roomnew">Nouvelle salle</button><button class="main" data-a="roomclose">C'est parti</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -387,7 +387,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case'setup':if(!S.busy&&!RL.spin&&(S.ph==='bet'||S.ph==='end'||S.ph==='setup'))openSetup();else say('Attendez la fin du coup pour changer de joueurs.');break;
  case'n':setN(+b.dataset.v);break;
  case'resume':startGame(true);if(S.pl.some(p=>p.id))openRoom(false);break;
- case'room':openRoom(false);break;case'soiree':openSoiree();persoStatus();break;case'sopw':persoUnlock($('#sopw').value).then(()=>{$('#sopw').value='';persoStatus()}).catch(()=>{$('#sopws').textContent='Mot de passe incorrect.'});break;case'sosave':soSave();break;case'solink':soLink();break;case'soround':soNewRound();break;case'soend':soEnd();break;case'soclose':$('#soiree').hidden=true;break;case'wclose':$('#win').hidden=true;break;case'game':if(b.dataset.v!==VIEW){if(!canSwitch())say('Attendez la fin du coup.');else location.hash=b.dataset.v==='rl'?'#roulette':'#blackjack'}break;case'party':S.start=+$('#cave').value;$('#setup').hidden=true;NET.need=N;NET.started=false;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'kick':kick(+b.dataset.i);break;
+ case'room':openRoom(false);break;case'soiree':openSoiree();persoStatus();break;case'sopw':persoUnlock($('#sopw').value).then(()=>{$('#sopw').value='';persoStatus()}).catch(()=>{$('#sopws').textContent='Mot de passe incorrect.'});break;case'sosave':soSave();break;case'solink':soLink();break;case'soround':soNewRound();break;case'soend':soEnd();break;case'soclose':$('#soiree').hidden=true;break;case'wclose':$('#win').hidden=true;break;case'game':if(b.dataset.v!==VIEW){if(!canSwitch())say('Attendez la fin du coup.');else location.hash=b.dataset.v==='rl'?'#roulette':'#blackjack'}break;case'party':S.start=+$('#cave').value;$('#setup').hidden=true;NET.need=N;NET.started=false;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'roomback':goBack();break;case'kick':kick(+b.dataset.i);break;
  default:rlAct(a,b)}});
 document.addEventListener('keydown',e=>{if(!$('#setup').hidden||e.target.closest('input,select,button'))return;if(VIEW==='rl'){if(e.key===' '){e.preventDefault();rlSpin()}return}const k=e.key.toLowerCase();
  const m={c:'hit',r:'stand',d:'dbl',s:'split'};
@@ -857,6 +857,13 @@ function gageDone(p){if(!p.gage)return;p.gage='';p.gn=0;p.bank+=startPts();save(
  const st=document.querySelectorAll(VIEW==='bj'?'.seat':'.rp'),i=S.pl.indexOf(p);if(st[i])confetti(st[i],40);gageShow();VIEW==='bj'?render():rlRender();pushState()}
 function gageShow(){const el=$('#gage'),q=S.pl.findIndex(p=>p.gage);if(q<0){el.hidden=true;return}const p=S.pl[q];el.hidden=false;
  $('#gname').textContent=p.name;$('#gtxt').textContent=p.gage;$('#gpts').textContent=fmt(startPts());el.dataset.i=q;$('#gnew').disabled=(p.gn||0)>=2}
+
+// Retour (bouton ou touche Retour de la télécommande) : ferme la fenêtre ouverte au lieu de quitter la page
+function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&&!m.hidden){if(id==='#gage')return true;m.hidden=true;return true}}
+ const r=$('#room');if(!r.hidden){r.hidden=true;if(!S.pl.some(p=>p.id))openSetup();return true}
+ if($('#setup').hidden){openSetup();return true}return false}
+try{history.pushState({casino:1},'');addEventListener('popstate',()=>{goBack();history.pushState({casino:1},'')})}catch(e){}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&goBack())e.preventDefault()});
 window.CASINO={S,RL,NET,BK};setInterval(pushState,3000);
 setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.pl[S.turn.p];if(p&&p.id&&p.online===false){p.off=(p.off||0)+1;if(p.off>=4){p.off=0;say(`${p.name} n'est plus connecté : il reste.`);stand()}}}
  else if(S.ph==='ins'&&S.insP&&S.insP.id&&S.insP.online===false&&S.ask){const f=S.ask;S.ask=null;f(false)}},2000);
