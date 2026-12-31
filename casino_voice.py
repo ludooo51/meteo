@@ -54,6 +54,50 @@ for n, p in ppl.items():
     b = {"n": n, **{k: p[k] for k in "pk" if k in p}}
     for t in NAMED + sum(GEN.values(), []) + sum(perso["lines"][p["tag"]].values(), []): expand(t, b, priv)
 priv = {k: v for k, v in priv.items() if k not in pub}
+# Prénom inconnu ou mot de passe pas saisi : la page cherche « champion », on dit la phrase sans prénom ("" = rien).
+SANS = {"champion,": "",
+ "champion double.": "On double la mise !",
+ "champion n'a plus de jetons !": "Plus de jetons !",
+ "champion n'est plus connecté :": "Un téléphone n'est plus connecté.",
+ "champion sépare.": "On sépare la paire.",
+ "champion s'installe à la table.": "Un nouveau joueur s'installe à la table.",
+ "Bienvenue champion !": "Bienvenue à la table !",
+ "Bravo champion !": "Bravo !",
+ "champion quitte la table.": "Un joueur quitte la table.",
+ "champion récupère 50 points.": "Et hop, cinquante points de retour.",
+ "Bravo champion, la banque est bonne joueuse :": "Bravo, la banque est bonne joueuse.",
+ "champion remonte en selle.": "Et on remonte en selle.",
+ "Allez champion, tu dors ou quoi ?": "Allez, tu dors ou quoi ?",
+ "champion, on n'attend plus que toi !": "On n'attend plus que toi !",
+ "Ho ho, champion ?": "Ho ho, il y a quelqu'un ?",
+ "champion, minuit approche…": "Dites, minuit approche…",
+ "Tout le monde est prêt sauf champion.": "Tout le monde est prêt, sauf un.",
+ "champion, carte ou pas carte ?": "Alors, carte ou pas carte ?",
+ "champion, réfléchir c'est bien, jouer c'est mieux.": "Réfléchir c'est bien, jouer c'est mieux.",
+ "jusqu'à l'année prochaine, champion !": "jusqu'à l'année prochaine !",
+ "Blackjack pour champion !": "Et c'est un Blackjack !",
+ "Blackjack d'entrée pour champion !": "Blackjack d'entrée !",
+ "champion sort le Blackjack !": "Voilà un beau Blackjack !",
+ "Oh champion…": "Oh là là…",
+ "champion saute !": "Et ça saute !",
+ "sérieusement champion ?": "sérieusement ?",
+ "c'était bien pourtant champion…": "c'était bien pourtant…",
+ "champion double et gagne !": "Doublé et gagné !",
+ "champion, tu as des nerfs d'acier.": "Tu as des nerfs d'acier.",
+ "champion a doublé…": "C'était doublé…",
+ "Le doublé de champion tombe à l'eau.": "Le doublé tombe à l'eau.",
+ "Bien joué champion, la banque paie.": "Bien joué, la banque paie.",
+ "champion gagne !": "C'est gagné !",
+ "champion, tu lis dans la bille ?": "Dis donc, tu lis dans la bille ?",
+ "champion touche le plein, 35 fois la mise !": "Le plein ! Trente-cinq fois la mise !",
+ "champion est à sec…": "Nous voilà à sec…",
+ "Plus un jeton pour champion.": "Plus un seul jeton.",
+ "champion avait 17 et en voulait encore…": "17, et on en voulait encore…",
+ "champion avait 18 et en voulait encore…": "18, et on en voulait encore…",
+ "champion avait 19 et en voulait encore…": "19, et on en voulait encore…",
+ "champion avait 20 et en voulait encore…": "20, et on en voulait encore…"}
+pub = {k: SANS.get(t, t) for k, t in pub.items() if SANS.get(t, t)}
+assert not any('champion' in t.lower() for t in pub.values()), [t for t in pub.values() if 'champion' in t.lower()]
 print(len(pub), "phrases publiques,", len(priv), "privées", flush=True)
 json.dump([pub, priv], open(tempfile.gettempdir() + "/voice-list.json", "w"), ensure_ascii=False)
 
