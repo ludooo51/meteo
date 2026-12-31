@@ -460,7 +460,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case'setup':if(!S.busy&&!RL.spin&&(S.ph==='bet'||S.ph==='end'||S.ph==='setup'))openSetup();else say('Attendez la fin du coup pour changer de joueurs.');break;
  case'n':setN(+b.dataset.v);break;
  case'resume':startGame(true);if(S.pl.some(p=>p.id))openRoom(false);break;
- case'room':openRoom(false);break;case'soiree':openSoiree();persoStatus();break;case'sopw':if(!$('#sopw').value.trim()){$('#sopws').textContent='La case est vide : tapez le mot de passe, ou envoyez-le depuis votre téléphone (bouton en bas de l\'écran de jeu).';break}persoUnlock($('#sopw').value).then(()=>{$('#sopw').value='';persoStatus();roomList()}).catch(()=>{$('#sopws').textContent='Mot de passe incorrect : « '+$('#sopw').value+' »'});break;case'sosave':soSave();break;case'solink':soLink();break;case'soround':soNewRound();break;case'soend':soEnd();break;case'soclose':$('#soiree').hidden=true;break;case'wclose':$('#win').hidden=true;break;case'game':if(b.dataset.v!==VIEW){if(!canSwitch())say('Attendez la fin du coup.');else location.hash=b.dataset.v==='rl'?'#roulette':'#blackjack'}break;case'party':try{bkSync()}catch(e){}S.pl=[];S.last=[];S.d=[];S.turn=null;S.ph='bet';S.busy=false;RL.bets=[];RL.last=[];RL.net=null;S.start=+$('#cave').value;save();refreshAll();$('#setup').hidden=true;NET.need=N;NET.started=false;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'roomback':goBack();break;case'kick':kick(+b.dataset.i);break;
+ case'room':openRoom(false);break;case'soiree':openSoiree();persoStatus();break;case'sopw':if(!$('#sopw').value.trim()){$('#sopws').textContent='La case est vide : tapez le mot de passe, ou envoyez-le depuis votre téléphone (bouton en bas de l\'écran de jeu).';break}persoUnlock($('#sopw').value).then(()=>{$('#sopw').value='';persoStatus();roomList()}).catch(()=>{$('#sopws').textContent='Mot de passe incorrect : « '+$('#sopw').value+' »'});break;case'sosave':soSave();break;case'solink':soLink();break;case'soround':soNewRound();break;case'soend':soEnd();break;case'soclose':$('#soiree').hidden=true;break;case'wclose':winNext();break;case'game':if(b.dataset.v!==VIEW){if(!canSwitch())say('Attendez la fin du coup.');else location.hash=b.dataset.v==='rl'?'#roulette':'#blackjack'}break;case'party':try{bkSync()}catch(e){}S.pl=[];S.last=[];S.d=[];S.turn=null;S.ph='bet';S.busy=false;RL.bets=[];RL.last=[];RL.net=null;S.start=+$('#cave').value;save();refreshAll();$('#setup').hidden=true;NET.need=N;NET.started=false;openRoom(true);break;case'roomnew':openRoom(true);break;case'roomclose':$('#room').hidden=true;break;case'roomback':goBack();break;case'kick':kick(+b.dataset.i);break;
  default:rlAct(a,b)}});
 document.addEventListener('keydown',e=>{if(!$('#setup').hidden||e.target.closest('input,select,button'))return;if(VIEW==='rl'){if(e.key===' '){e.preventDefault();rlSpin()}return}const k=e.key.toLowerCase();
  const m={c:'hit',r:'stand',d:'dbl',s:'split'};
@@ -754,7 +754,7 @@ function snap(){const cv=c=>c.up?[c.r,c.s]:0;return{v:VIEW,ph:S.ph,busy:S.busy,t
   rb:RL.bets.filter(b=>b.p===i).map(b=>[b.k,b.a]),rlast:RL.last.some(b=>b.p===i),rnet:RL.net&&RL.net[i]!=null?RL.net[i]:null,gage:p.gage||''})),
  rl:{spin:RL.spin,res:RL.res,hist:RL.hist.slice(0,8)},
  race:BK.st?{target:BK.st.target,target2:BK.st.target2||200,start:BK.st.start,top:ranking().map(x=>[x.n,x.pts,x.gifts])}:null,
- guests:null,pk:PERSO?'':KPUB,need:NET.started?0:NET.need,nwin:BK.st?BK.st.win.length:0,lastwin:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].name:'',lastnum:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].num||0:0}}
+ guests:null,pk:PERSO?'':KPUB,need:NET.started?0:NET.need,nwin:BK.st?BK.st.win.length:0,lastwin:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].name:'',wins:BK.st?BK.st.win.map(w=>[w.name,w.num||0,w.pts]):[],lastnum:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].num||0:0}}
 function pushState(){if(!NET.ch||!NET.ok){clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}},60);return}clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}try{NET.ch.send({type:'broadcast',event:'state',payload:snap()})}catch(e){}},60)}
 function refreshAll(){if(VIEW==='rl')rlRender();else render();if(!$('#room').hidden)roomList();roomBadge()}
 function roomBadge(){const b=$('#broom');b.textContent=NET.code?`Salle ${NET.code}${NET.ok?'':' (connexion…)'}`:'Téléphones'}
@@ -844,7 +844,7 @@ function idle(){return VIEW==='bj'?(S.ph==='bet'||S.ph==='end')&&!S.busy:!RL.spi
 function bkSync(){if(!BK.st||!idle())return;let chg=0;S.pl.forEach((p,i)=>{if(!p.guest)return;const pts=p.bank+(S.ph==='bet'?p.bet:0)+RL.bets.reduce((s,b)=>s+(b.p===i?b.a:0),0);if(BK.sent[p.guest]!==pts){BK.sent[p.guest]=pts;bkSet(p.guest,pts,p.id,p.from);p.from='';chg=1}});if(chg)setTimeout(()=>{if(VIEW==='rl')rlRender();else render()},0)}
 function bkReceived(){const st=BK.st;if(!st)return;
  if(BK.round&&st.round>BK.round)BK.pend=true;BK.round=st.round;applyReset();
- if(BK.nwin<0)BK.nwin=st.win.length;else if(st.win.length>BK.nwin){BK.nwin=st.win.length;showWin(st.win[st.win.length-1])}
+ if(BK.nwin<0)BK.nwin=st.win.length;else if(st.win.length>BK.nwin){const L=st.win.slice(BK.nwin);BK.nwin=st.win.length;L.forEach(showWin)}else BK.nwin=st.win.length
  raceBar();if(!$('#soiree').hidden)soList();pushState()}
 function applyReset(){if(!BK.pend||!idle()||!BK.st)return;BK.pend=false;const s=BK.st.start;
  S.pl.forEach((p,i)=>{if(!p.guest)return;p.bet=0;p.bank=s;BK.sent[p.guest]=s});RL.bets=RL.bets.filter(b=>!S.pl[b.p]||!S.pl[b.p].guest);
@@ -856,9 +856,12 @@ function gauge(p){if(!BK.st||!p.guest)return'';const e=BK.st.g[p.guest],gifts=e&
 function ranking(){if(!BK.st)return[];return Object.entries(BK.st.g).map(([n,g])=>({n,pts:g.pts,rb:g.rb||0,gifts:g.gifts||0,seat:BK.st.seat&&BK.st.seat[n]})).sort((a,b)=>b.pts-a.pts||a.n.localeCompare(b.n))}
 function raceBar(){const el=$('#race');if(!BK.st){el.hidden=true;return}el.hidden=false;const r=ranking(),n=BK.st.win.length;
  const hh=`<b>Cadeaux à ${fmt(BK.st.target)} et ${fmt(BK.st.target2||200)} pts</b><span class="goal">${n?`🎁 ${n} cadeau${n>1?'x':''} gagné${n>1?'s':''}`:'2 cadeaux max par joueur'}</span>${r.slice(0,6).map((x,k)=>{const t=nextT(x.gifts);return`<span class="rk"><i>${k+1}</i>${'🎁'.repeat(x.gifts)}${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${t?Math.min(100,x.pts/t*100):100}%"></u></span>`}).join('')}<button class="ghost" data-a="soiree">Classement</button>`;if(hh!==raceBar.h||!el.firstChild)el.innerHTML=raceBar.h=hh}
-function showWin(w){if(!w)return;$('#wtxt').textContent=`${w.n===2?'Deuxième cadeau':'Premier cadeau'} · ${fmt(w.pts)} points !`;$('#wname').textContent=w.name+' !';$('#win').hidden=false;
+// Plusieurs gagnants au même coup : chacun a son écran, l'un après l'autre.
+const WQ=[];
+function winNext(){clearTimeout(showWin.t);clearInterval($('#wnum').rt);$('#win').hidden=true;if(WQ.length)showWin(WQ.shift());else gageShow()}
+function showWin(w){if(!w)return;if(!$('#win').hidden){WQ.push(w);const b=$('[data-a=wclose]');b.textContent=`Gagnant suivant (${WQ.length})`;return}$('[data-a=wclose]').textContent=WQ.length?`Gagnant suivant (${WQ.length})`:'Fermer';$('#wtxt').textContent=`${w.n===2?'Deuxième cadeau':'Premier cadeau'} · ${fmt(w.pts)} points !`;$('#wname').textContent=w.name+' !';$('#win').hidden=false;
  rollN($('#wnum'),w.num,`Bravo ${w.name} ! ${fmt(w.pts)} points ! `+(w.num?'Je tire un numéro dans le pot à cadeaux…':'Tous les cadeaux sont déjà partis…'));snd('win');fireworks(14000);confetti($('#win .rbox'),160);setTimeout(()=>confetti($('#win .rbox'),140),1200);
- clearTimeout(showWin.t);showWin.t=setTimeout(()=>{$('#win').hidden=true},40000)}
+ clearTimeout(showWin.t);showWin.t=setTimeout(winNext,WQ.length?20000:40000)}
 function fireworks(ms){const cv=$('#fw'),x=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const end=performance.now()+ms,P=[],R=[],C=['#e6bb5c','#fff1c1','#ff4d6d','#ffffff','#5aa9ff','#7be0a0','#ff9f1c'];
  cancelAnimationFrame(fireworks.raf);let last=0;
  const fit=()=>{cv.width=innerWidth;cv.height=innerHeight};fit();
@@ -887,7 +890,7 @@ function soLink(){const c=$('#solink').value.replace(/\D/g,'');if(c.length!==4){
  SO={bank:false,link:c};saveSO();BK.st=null;bkOpen();$('#somsg').textContent='Connexion à la banque…';setTimeout(()=>{$('#somsg').textContent=BK.st?'Reliée à la banque.':'Pas de réponse : vérifiez le code et que la télé principale est ouverte.'},4000)}
 // Le navigateur de la télé bloque confirm() : on demande un deuxième appui sur le même bouton.
 function sure(sel,ask){const b=$(sel);if(!b||b.dataset.ok)return true;const t=b.textContent,c=b.className;b.dataset.ok=1;b.textContent=ask;b.className='main';setTimeout(()=>{delete b.dataset.ok;b.textContent=t;b.className=c},7000);return false}
-function soNewRound(){if(!SO||!SO.bank)return;if(!sure('[data-a=soround]','Tout remettre au départ ? Appuyez encore'))return;SO.round++;for(const g of Object.values(SO.g))g.pts=SO.start,g.rb=0,g.gifts=0;SO.win=[];saveSO();$('#win').hidden=true;bkPublish()}
+function soNewRound(){if(!SO||!SO.bank)return;if(!sure('[data-a=soround]','Tout remettre au départ ? Appuyez encore'))return;SO.round++;for(const g of Object.values(SO.g))g.pts=SO.start,g.rb=0,g.gifts=0;SO.win=[];saveSO();WQ.length=0;$('#win').hidden=true;bkPublish()}
 function soEnd(){if(!sure('[data-a=soend]','Tout effacer ? Appuyez encore'))return;
  for(const p of S.pl)if(p.id)try{NET.ch.send({type:'broadcast',event:'deny',payload:{id:p.id,why:'Nouvelle soirée : scannez le nouveau QR code sur la télé.',left:1}})}catch(e){}
  SO=null;BK.st=null;setTimeout(()=>{try{localStorage.removeItem(SKEY);localStorage.removeItem(KEY);localStorage.removeItem(DRK)}catch(e){}location.reload()},500)}
@@ -954,23 +957,23 @@ function drawPut(k,n){if(SO&&SO.bank){const d=SO.draw=SO.draw||{};d[k]=n?(d[k]||
  DRL[k]=n?(DRL[k]||[]).concat(n):[];try{localStorage.setItem(DRK,JSON.stringify(DRL))}catch(e){}}
 function tirage(k){if(/[?&]demo=/.test(location.search))return 1+Math.random()*27|0;const left=()=>{const o=outN(k),L=[];for(let i=1;i<=potN();i++)if(!o.includes(i))L.push(i);return L};let L=left();if(!L.length){if(k!=='gage')return 0;drawPut(k,0);L=left()}const n=pick(L);drawPut(k,n);return n}
 // Les chiffres défilent puis s'arrêtent sur le numéro tiré, que le croupier annonce.
-function rollN(el,n,intro){clearInterval(rollN.t);const b=el.querySelector('b');if(!n){el.className='num';b.textContent='Le pot est vide !';say(intro);return}
- el.className='num go';say(intro);const t0=Date.now();rollN.t=setInterval(()=>{if(Date.now()-t0<4600){b.textContent=1+Math.random()*potN()|0;return}clearInterval(rollN.t);b.textContent=n;el.className='num ok';snd('win');say(`Numéro ${n} !`)},90)}
+function rollN(el,n,intro){clearInterval(el.rt);const b=el.querySelector('b');if(!n){el.className='num';b.textContent='Le pot est vide !';say(intro);return}
+ el.className='num go';say(intro);const t0=Date.now();el.rt=setInterval(()=>{if(Date.now()-t0<4600){b.textContent=1+Math.random()*potN()|0;return}clearInterval(el.rt);b.textContent=n;el.className='num ok';snd('win');say(`Numéro ${n} !`)},90)}
 function gageAsk(p){if(p.gage)return;p.gage=tirage('gage');gageShow();pushState()}
 function gageDone(p){if(!p.gage)return;p.gage='';p.bank+=startPts();save();say(pick([`Gage réussi ! ${p.name} récupère ${fmt(startPts())} points.`,`Bravo ${p.name}, la banque est bonne joueuse : ${fmt(startPts())} points !`,`Gage validé ! ${p.name} remonte en selle avec ${fmt(startPts())} points.`]));
  const st=document.querySelectorAll(VIEW==='bj'?'.seat':'.rp'),i=S.pl.indexOf(p);if(st[i])confetti(st[i],40);gageShow();VIEW==='bj'?render():rlRender();pushState()}
-function gageShow(){const el=$('#gage'),q=S.pl.findIndex(p=>p.gage);if(q<0){el.hidden=true;if(gageShow.k){gageShow.k='';clearInterval(rollN.t)}return}const p=S.pl[q];el.hidden=false;
+function gageShow(){if(!$('#win').hidden)return;const el=$('#gage'),q=S.pl.findIndex(p=>p.gage);if(q<0){el.hidden=true;if(gageShow.k){gageShow.k='';clearInterval($('#gnum').rt)}return}const p=S.pl[q];el.hidden=false;
  const key=p.name+p.gage;if(gageShow.k!==key){gageShow.k=key;rollN($('#gnum'),p.gage,`${p.name} n'a plus de jetons ! Je tire un numéro dans le pot à gages…`)}
  $('#gname').textContent=p.name;$('#gpts').textContent=fmt(startPts());el.dataset.i=q}
 
 // Retour (bouton ou touche Retour de la télécommande) : ferme la fenêtre ouverte au lieu de quitter la page
-function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&&!m.hidden){if(id==='#gage')return true;m.hidden=true;return true}}
+function goBack(){for(const id of['#win','#gage','#soiree']){const m=$(id);if(m&&!m.hidden){if(id==='#gage')return true;if(id==='#win')winNext();else m.hidden=true;return true}}
  const r=$('#room');if(!r.hidden){r.hidden=true;if(!S.pl.some(p=>p.id))openSetup();return true}
  if($('#setup').hidden){openSetup();return true}return false}
 try{history.pushState({casino:1},'');addEventListener('popstate',()=>{goBack();history.pushState({casino:1},'')})}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&goBack())e.preventDefault()});
 vxLoad();
-window.CASINO={rlSpin,S,D3,FX,snd,RL,NET,BK,VX,r:render,say,vsegs,gageAsk,quip,fresh,GEN,tirage,sync:bkSync};setInterval(pushState,3000);
+window.CASINO={rlSpin,S,D3,FX,snd,RL,NET,BK,VX,bankApply,r:render,say,vsegs,gageAsk,quip,fresh,GEN,tirage,sync:bkSync};setInterval(pushState,3000);
 setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.pl[S.turn.p];if(p&&p.id&&p.online===false){p.off=(p.off||0)+1;if(p.off>=4){p.off=0;say(`${p.name} n'est plus connecté : il reste.`);stand()}}}
  else if(S.ph==='ins'&&S.insP&&S.insP.id&&S.insP.online===false&&S.ask){const f=S.ask;S.ask=null;f(false)}},2000);
 
