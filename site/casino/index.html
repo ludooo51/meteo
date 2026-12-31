@@ -275,7 +275,7 @@ body.nine #seats,body.tel.nine #rplayers{grid-template-columns:repeat(5,minmax(0
 <button class="main" type="button" data-a="party">Mode soirée : chacun joue sur son téléphone</button><p class="hintp">Chacun choisit son prénom et son look (lunettes, casquette, bonnet…) sur son téléphone.</p><button class="ghost" type="submit" id="lgo">Jouer sans téléphone, sur cet écran</button><button class="ghost" type="button" id="resume" data-a="resume" hidden>Reprendre la partie en cours</button></form></div>
 <div id="soiree" class="modal" hidden><div class="rbox"><h2>La soirée : course aux points</h2><p>Les joueurs créent leur profil en scannant le QR code. Deux cadeaux au maximum par joueur : réglez les points ci-dessous. Un joueur qui revient reprend ses points.</p>
 <label>Cette télé <select id="somode"><option value="bank">tient la banque des points (télé principale)</option><option value="link">se relie à la banque d'une autre télé</option></select></label>
-<div id="sobank"><div class="two"><label>Points au départ <input id="sostart" type="number" min="1" value="50"></label><label>1er cadeau à <input id="sotarget" type="number" min="2" value="200"></label><label>2e cadeau à <input id="sotarget2" type="number" min="3" value="500"></label><label>Numéros par pot <input id="sopot" type="number" min="1" max="99" value="27"></label></div>
+<div id="sobank"><div class="two"><label>Points au départ <input id="sostart" type="number" min="1" value="50"></label><label>1er cadeau à <input id="sotarget" type="number" min="2" value="130"></label><label>2e cadeau à <input id="sotarget2" type="number" min="3" value="200"></label><label>Numéros par pot <input id="sopot" type="number" min="1" max="99" value="27"></label></div>
 <div class="row"><button class="main" data-a="sosave">Enregistrer les réglages</button></div></div>
 <label>Mot de passe pour que le croupier dise les prénoms <input id="sopw" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="mot de passe"></label><div class="row"><button class="ghost" data-a="sopw">Activer les prénoms et les blagues</button></div><p id="sopws" class="gold"></p>
 <div id="solinkbox" hidden><label>Code de la banque (4 chiffres, affiché sur la télé principale)<input id="solink" inputmode="numeric" maxlength="4"></label><div class="row"><button class="main" data-a="solink">Relier</button></div></div>
@@ -753,7 +753,7 @@ function snap(){const cv=c=>c.up?[c.r,c.s]:0;return{v:VIEW,ph:S.ph,busy:S.busy,t
   hands:p.hands.map(h=>({c:h.cards.map(cv),t:totalTxt(h.cards),bet:h.bet,res:h.res||'',k:h.k||'',net:h.net||0,sa:!!h.sa,dbl:!!h.dbl,sp:!!h.split})),
   rb:RL.bets.filter(b=>b.p===i).map(b=>[b.k,b.a]),rlast:RL.last.some(b=>b.p===i),rnet:RL.net&&RL.net[i]!=null?RL.net[i]:null,gage:p.gage||''})),
  rl:{spin:RL.spin,res:RL.res,hist:RL.hist.slice(0,8)},
- race:BK.st?{target:BK.st.target,target2:BK.st.target2||500,start:BK.st.start,top:ranking().map(x=>[x.n,x.pts,x.gifts])}:null,
+ race:BK.st?{target:BK.st.target,target2:BK.st.target2||200,start:BK.st.start,top:ranking().map(x=>[x.n,x.pts,x.gifts])}:null,
  guests:null,pk:PERSO?'':KPUB,need:NET.started?0:NET.need,nwin:BK.st?BK.st.win.length:0,lastwin:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].name:'',lastnum:BK.st&&BK.st.win.length?BK.st.win[BK.st.win.length-1].num||0:0}}
 function pushState(){if(!NET.ch||!NET.ok){clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}},60);return}clearTimeout(NET.pt);NET.pt=setTimeout(()=>{try{bkSync()}catch(e){}try{NET.ch.send({type:'broadcast',event:'state',payload:snap()})}catch(e){}},60)}
 function refreshAll(){if(VIEW==='rl')rlRender();else render();if(!$('#room').hidden)roomList();roomBadge()}
@@ -815,14 +815,14 @@ function checkReady(){const rem=S.pl.filter(p=>p.id&&p.online!==false);if(!rem.l
 function kick(i){if(!canKick()||!S.pl[i])return;S.pl.splice(i,1);RL.sel=0;S.last=[];RL.last=[];save();refreshAll();pushState()}
 // ================= SOIRÉE : invités et course aux points =================
 const SKEY='casino-soiree';let SO=null;try{SO=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
-if(SO&&(SO.target===500&&(SO.target2||1500)===1500||SO.target===350&&(SO.target2||500)===1000)){SO.target=200;SO.target2=500;try{localStorage.setItem(SKEY,JSON.stringify(SO))}catch(e){}} // anciens paliers mémorisés sur la télé
+if(SO&&SO.bank&&!SO.pv){if(['500/1500','350/1000','200/500'].includes(SO.target+'/'+SO.target2)){SO.target=130;SO.target2=200}SO.pv=1;try{localStorage.setItem(SKEY,JSON.stringify(SO))}catch(e){}} // anciens paliers mémorisés sur la télé
 const BK={ch:null,code:'',st:null,tid:Math.random().toString(36).slice(2,8),seat:{},round:0,nwin:-1,sent:{},pend:false};
 const saveSO=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SO))}catch(e){}};
 const startPts=()=>BK.st?BK.st.start:S.start;
 const findGuest=n=>{if(!BK.st)return null;const k=String(n||'').trim().toLowerCase();return Object.keys(BK.st.g).find(x=>x.toLowerCase()===k)||null};
 function myGuests(){return S.pl.filter(p=>p.guest).map(p=>p.guest)}
 function bkOwnState(){const now=Date.now(),seat={};for(const[n,s]of Object.entries(BK.seat))if(now-s.t<10000)seat[n]=s.tid;for(const n of myGuests())seat[n]=BK.tid;
- return{g:SO.g,round:SO.round,start:SO.start,target:SO.target,target2:SO.target2||500,win:SO.win,seat,code:SO.code,pot:SO.pot||27,draw:SO.draw||{}}}
+ return{g:SO.g,round:SO.round,start:SO.start,target:SO.target,target2:SO.target2||200,win:SO.win,seat,code:SO.code,pot:SO.pot||27,draw:SO.draw||{}}}
 function bkSend(ev,p){if(BK.ch)try{BK.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}
 function bkPublish(){if(!SO||!SO.bank)return;BK.st=bkOwnState();bkSend('bstate',BK.st);bkReceived()}
 function bankApply(m){if(!SO||!SO.bank||!m||typeof m.name!=='string')return;const nm=m.name.trim().slice(0,14);if(!nm)return;const pts=Math.max(0,Math.round(+m.pts*10)/10);if(!isFinite(pts))return;
@@ -830,7 +830,7 @@ function bankApply(m){if(!SO||!SO.bank||!m||typeof m.name!=='string')return;cons
  if(!g&&typeof m.from==='string'&&SO.g[m.from]&&m.from!==nm){g=SO.g[nm]=SO.g[m.from];delete SO.g[m.from];delete BK.seat[m.from]}
  if(!g){if(Object.keys(SO.g).length>=300)return;g=SO.g[nm]={pts:SO.start,rb:0,gifts:0}}if(id)g.id=id;
  if(g.pts<1&&pts>g.pts)g.rb=(g.rb||0)+1;g.pts=pts;g.gifts=g.gifts||0;
- const T=[SO.target,SO.target2||500];if(g.gifts<2&&pts>=T[g.gifts]){g.gifts++;SO.win.push({round:SO.win.length+1,n:g.gifts,name:nm,pts,num:tirage('cadeau')})}
+ const T=[SO.target,SO.target2||200];if(g.gifts<2&&pts>=T[g.gifts]){g.gifts++;SO.win.push({round:SO.win.length+1,n:g.gifts,name:nm,pts,num:tirage('cadeau')})}
  saveSO();bkPublish()}
 function bkOpen(){if(!SO||!window.supabase)return;const code=SO.bank?SO.code:SO.link;if(!code)return;if(BK.ch&&BK.code===code)return;
  if(BK.ch)try{NET.sb.removeChannel(BK.ch)}catch(e){}
@@ -850,12 +850,12 @@ function applyReset(){if(!BK.pend||!idle()||!BK.st)return;BK.pend=false;const s=
  S.pl.forEach((p,i)=>{if(!p.guest)return;p.bet=0;p.bank=s;BK.sent[p.guest]=s});RL.bets=RL.bets.filter(b=>!S.pl[b.p]||!S.pl[b.p].guest);
  say(`Nouvelle manche ! Tout le monde repart à ${s} points. Premier cadeau à ${BK.st.target} points.`);save();refreshAll()}
 const GL={};
-function nextT(gifts){return gifts>=2?0:gifts?BK.st.target2||500:BK.st.target}
+function nextT(gifts){return gifts>=2?0:gifts?BK.st.target2||200:BK.st.target}
 function gauge(p){if(!BK.st||!p.guest)return'';const e=BK.st.g[p.guest],gifts=e&&e.gifts||0,t=nextT(gifts),v=BK.sent[p.guest]!=null?BK.sent[p.guest]:p.bank,b=t?Math.max(0,Math.min(100,v/t*100)):100,a=GL[p.guest]!=null?GL[p.guest]:b;GL[p.guest]=b;
  return`<span class="gauge${t&&b>=80?' hot':''}${!t?' full':''}" style="--a:${a}%;--b:${b}%" title="${fmt(v)} points"><u></u><em>${'🎁'.repeat(gifts)}${gifts?' ':''}${t?fmt(v)+' / '+fmt(t):'2 cadeaux · '+fmt(v)}</em></span>`}
 function ranking(){if(!BK.st)return[];return Object.entries(BK.st.g).map(([n,g])=>({n,pts:g.pts,rb:g.rb||0,gifts:g.gifts||0,seat:BK.st.seat&&BK.st.seat[n]})).sort((a,b)=>b.pts-a.pts||a.n.localeCompare(b.n))}
 function raceBar(){const el=$('#race');if(!BK.st){el.hidden=true;return}el.hidden=false;const r=ranking(),n=BK.st.win.length;
- const hh=`<b>Cadeaux à ${fmt(BK.st.target)} et ${fmt(BK.st.target2||500)} pts</b><span class="goal">${n?`🎁 ${n} cadeau${n>1?'x':''} gagné${n>1?'s':''}`:'2 cadeaux max par joueur'}</span>${r.slice(0,6).map((x,k)=>{const t=nextT(x.gifts);return`<span class="rk"><i>${k+1}</i>${'🎁'.repeat(x.gifts)}${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${t?Math.min(100,x.pts/t*100):100}%"></u></span>`}).join('')}<button class="ghost" data-a="soiree">Classement</button>`;if(hh!==raceBar.h||!el.firstChild)el.innerHTML=raceBar.h=hh}
+ const hh=`<b>Cadeaux à ${fmt(BK.st.target)} et ${fmt(BK.st.target2||200)} pts</b><span class="goal">${n?`🎁 ${n} cadeau${n>1?'x':''} gagné${n>1?'s':''}`:'2 cadeaux max par joueur'}</span>${r.slice(0,6).map((x,k)=>{const t=nextT(x.gifts);return`<span class="rk"><i>${k+1}</i>${'🎁'.repeat(x.gifts)}${esc(x.n)} <em>${fmt(x.pts)}</em><u style="width:${t?Math.min(100,x.pts/t*100):100}%"></u></span>`}).join('')}<button class="ghost" data-a="soiree">Classement</button>`;if(hh!==raceBar.h||!el.firstChild)el.innerHTML=raceBar.h=hh}
 function showWin(w){if(!w)return;$('#wtxt').textContent=`${w.n===2?'Deuxième cadeau':'Premier cadeau'} · ${fmt(w.pts)} points !`;$('#wname').textContent=w.name+' !';$('#win').hidden=false;
  rollN($('#wnum'),w.num,`Bravo ${w.name} ! ${fmt(w.pts)} points ! `+(w.num?'Je tire un numéro dans le pot à cadeaux…':'Tous les cadeaux sont déjà partis…'));snd('win');fireworks(14000);confetti($('#win .rbox'),160);setTimeout(()=>confetti($('#win .rbox'),140),1200);
  clearTimeout(showWin.t);showWin.t=setTimeout(()=>{$('#win').hidden=true},40000)}
@@ -870,17 +870,17 @@ function fireworks(ms){const cv=$('#fw'),x=cv.getContext('2d');if(matchMedia('(p
   x.globalAlpha=1;if(t<end||P.length||R.length)fireworks.raf=requestAnimationFrame(step);else x.clearRect(0,0,cv.width,cv.height)};
  fireworks.raf=requestAnimationFrame(step)}
 const outTxt=()=>{const f=k=>outN(k).slice().sort((a,b)=>a-b).join(', ')||'aucun';return`<p>Cadeaux déjà sortis : ${f('cadeau')} · Gages déjà sortis : ${f('gage')}</p>`};
-function soList(){const r=ranking();$('#solist').innerHTML=!BK.st?'<p>La soirée démarre au premier joueur assis (bouton « Téléphones »).</p>':`<p>Départ ${BK.st.start} pts · cadeaux à ${BK.st.target} et ${BK.st.target2||500} pts · 2 maximum par joueur${SO&&SO.bank?` · code banque <b class="gold">${esc(SO.code)}</b>`:' · reliée à la banque '+esc(SO.link)}</p>
+function soList(){const r=ranking();$('#solist').innerHTML=!BK.st?'<p>La soirée démarre au premier joueur assis (bouton « Téléphones »).</p>':`<p>Départ ${BK.st.start} pts · cadeaux à ${BK.st.target} et ${BK.st.target2||200} pts · 2 maximum par joueur${SO&&SO.bank?` · code banque <b class="gold">${esc(SO.code)}</b>`:' · reliée à la banque '+esc(SO.link)}</p>
  <ol class="lb">${r.map(x=>`<li><b>${'🎁'.repeat(x.gifts)} ${esc(x.n)}</b><span>${fmt(x.pts)} pts${x.rb?` · ${x.rb} recave${x.rb>1?'s':''}`:''}</span><small>${x.seat?(x.seat===BK.tid?'à cette table':'à l\'autre table'):''}</small></li>`).join('')}</ol>
  ${BK.st.win.length?`<p class="gold">Gagnants : ${BK.st.win.map(w=>esc(w.name)+(w.n===2?' (2e)':'')+(w.num?` n° ${w.num}`:'')).join(' · ')}</p>`:''}${outTxt()}`}
 function openSoiree(){$('#soiree').hidden=false;const b=!SO||SO.bank;$('#somode').value=SO&&!SO.bank?'link':'bank';soMode();
- if(SO&&SO.bank){$('#sostart').value=SO.start;$('#sotarget').value=SO.target;$('#sotarget2').value=SO.target2||500;$('#sopot').value=potN()}
+ if(SO&&SO.bank){$('#sostart').value=SO.start;$('#sotarget').value=SO.target;$('#sotarget2').value=SO.target2||200;$('#sopot').value=potN()}
  if(SO&&!SO.bank)$('#solink').value=SO.link||'';soList()}
 function soMode(){const b=$('#somode').value==='bank';$('#sobank').hidden=!b;$('#solinkbox').hidden=b}
-function soNew(){return{bank:true,code:String(1000+Math.random()*9000|0),g:{},round:1,start:50,target:200,target2:500,pot:27,draw:{},win:[]}}
+function soNew(){return{bank:true,code:String(1000+Math.random()*9000|0),g:{},round:1,start:50,target:130,target2:200,pv:1,pot:27,draw:{},win:[]}}
 function soEnsure(){if(SO&&SO.link&&!SO.bank)return;if(!SO){SO=soNew();saveSO()}BK.st=bkOwnState();BK.round=SO.round;if(BK.nwin<0)BK.nwin=SO.win.length;bkOpen();bkPublish()}
-function soSave(){const start=Math.max(1,+$('#sostart').value||50),target=Math.max(start+1,+$('#sotarget').value||200),target2=Math.max(target+1,+$('#sotarget2').value||500);
- if(!SO||!SO.bank)SO=soNew();const fresh=!Object.keys(SO.g).length;SO.target=target;SO.target2=target2;SO.pot=Math.max(1,Math.min(99,+$('#sopot').value|0||27));if(fresh||SO.start!==start){for(const g of Object.values(SO.g))if(g.pts===SO.start)g.pts=start;SO.start=start}saveSO();
+function soSave(){const start=Math.max(1,+$('#sostart').value||50),target=Math.max(start+1,+$('#sotarget').value||130),target2=Math.max(target+1,+$('#sotarget2').value||200);
+ if(!SO||!SO.bank)SO=soNew();const fresh=!Object.keys(SO.g).length;SO.target=target;SO.target2=target2;SO.pv=1;SO.pot=Math.max(1,Math.min(99,+$('#sopot').value|0||27));if(fresh||SO.start!==start){for(const g of Object.values(SO.g))if(g.pts===SO.start)g.pts=start;SO.start=start}saveSO();
  $('#somsg').textContent=window.supabase?`Enregistré. Code de la banque pour l'autre télé : ${SO.code}`:'Enregistré. Sans internet, la seconde table ne pourra pas se relier.';
  BK.st=bkOwnState();BK.round=SO.round;if(BK.nwin<0)BK.nwin=SO.win.length;bkOpen();bkPublish();soMode()}
 function soLink(){const c=$('#solink').value.replace(/\D/g,'');if(c.length!==4){$('#somsg').textContent='Le code de la banque a 4 chiffres (affiché sur la télé principale).';return}
@@ -977,7 +977,7 @@ setInterval(()=>{if(!NET.ch)return;if(S.ph==='play'&&!S.busy&&S.turn){const p=S.
 const sv=load();if(sv){S.voice=sv.voice!==false;S.vname=sv.vname||'';S.snd=sv.snd!==false;if(sv.start)$('#cave').value=String(sv.start)}
 hdr();render();openSetup();init3d();fillVoices();route();
 // La télé garde parfois une ancienne page : au menu de départ, on recharge si une version plus récente est en ligne.
-async function maj(){if(!/^https/.test(location.protocol)||$('#setup').hidden||$('#setup').classList.contains('local'))return;try{const r=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('last-modified')),q=new URLSearchParams(location.search);if(r.ok&&d>Date.parse(document.lastModified)+2000&&+q.get('v')!==d&&!$('#setup').hidden)location.replace(location.pathname+'?v='+d)}catch(e){}}
+async function maj(){if(S.pl.some(p=>p.id)||!/^https/.test(location.protocol)||$('#setup').hidden||$('#setup').classList.contains('local'))return;try{const r=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('last-modified')),q=new URLSearchParams(location.search);if(r.ok&&d>Date.parse(document.lastModified)+2000&&+q.get('v')!==d&&!$('#setup').hidden)location.replace(location.pathname+'?v='+d)}catch(e){}}
 setTimeout(maj,1500);setInterval(maj,60000);
 if(/[?&]demo=gage/.test(location.search)){$('#setup').hidden=true;setTimeout(()=>{S.pl=[{name:'Morgan',bank:0,bet:0,hands:[],g:'h',hair:0,skin:0}];gageAsk(S.pl[0])},1800)}
 if(/[?&]demo=cadeau/.test(location.search)){$('#setup').hidden=true;const two=/cadeau2/.test(location.search);setTimeout(()=>showWin({name:'Morgan',pts:two?1040:365,n:two?2:1,num:tirage('cadeau')}),1800)}

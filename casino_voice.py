@@ -43,7 +43,7 @@ FIX = ["c'est à vous !", "Assurance, mesdames et messieurs ?", "Attendez la fin
  "Je tire un numéro dans le pot à cadeaux…", "Je tire un numéro dans le pot à gages…", "Tous les cadeaux sont déjà partis…", "Zéro !", "il ne vous reste pas assez de jetons.", "Gage réussi ! Gage validé !", "la banque est bonne joueuse : 50 points !"]
 FIX += [f"main {i}," for i in range(1, 5)] + [f"vous avez {i}." for i in range(3, 22)] + [f"La banque a {i}." for i in range(2, 27)] + [f"La banque reste à {i}." for i in range(17, 22)]
 FIX += [f"Le {i}." for i in range(1, 37)] + [f"{a}, {b} et {c}." for a in ("Rouge", "Noir") for b in ("pair", "impair") for c in ("manque", "passe")]
-FIX += [f"{k} joueur{'s' if k > 1 else ''} sur {n}, on attend les autres." for n in range(2, 10) for k in range(1, n)] + [f"{i} points !" for i in (200, 350, 500, 1000)] + [f"Numéro {i} !" for i in range(1, 28)]
+FIX += [f"{k} joueur{'s' if k > 1 else ''} sur {n}, on attend les autres." for n in range(2, 10) for k in range(1, n)] + [f"{i} points !" for i in (130, 200, 350, 500, 1000)] + [f"Numéro {i} !" for i in range(1, 28)]
 NAMED = ["{n},", "{n} double.", "{n} n'a plus de jetons !", "{n} n'est plus connecté : il reste.", "{n} sépare.", "{n} s'installe à la table.", "Bienvenue {n} !", "Bravo {n} !",
  "{n} quitte la table.", "{n} récupère 50 points.", "Bravo {n}, la banque est bonne joueuse :", "{n} remonte en selle."]
 
