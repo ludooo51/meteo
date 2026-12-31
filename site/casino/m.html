@@ -185,7 +185,7 @@ let HOLD=0;addEventListener('pointerdown',()=>HOLD=Date.now(),true);for(const e 
 function view(){if(!ST||Date.now()-HOLD<1500)return;const i=ST.pl.findIndex(p=>p.id===me.id);if(i>=0)party(ST.pl[i]);
  if(i>=0&&!want){want=true}
  if(!want){if(scr==='profile'&&JSON.stringify(ST.guests||null)!==Gs)profile($('#err')&&$('#err').textContent);return}
- if(i<0){if(scr==='play'){want=false;profile();return}wait(ST.pl.length>=8?'La table est complète (8 joueurs).':'Installation à la table…');return}
+ if(i<0){if(scr==='play'){want=false;profile();return}wait(ST.pl.length>=9?'La table est complète (9 joueurs).':'Installation à la table…');return}
  scr='play';const p=ST.pl[i];app.onclick=click;
  const h=p.gage?gageV(p):ST.v==='rl'?rl(p,i):bj(p,i);if(h!==view.h||!app.querySelector('.felt')){view.h=h;app.innerHTML=h}}
 function bj(p,i){let h='';const myTurn=ST.ph==='play'&&ST.turn&&ST.turn.p===i&&!ST.busy;

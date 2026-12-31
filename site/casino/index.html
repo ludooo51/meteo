@@ -196,6 +196,8 @@ nav{flex-wrap:nowrap;gap:6px}nav button,nav select{min-height:0;height:max(30px,
 .num{font:400 min(52px,9vh)/1 Limelight,serif;color:#cfc6b2;margin:.6vh auto 0;padding:1vh 34px;border-radius:18px;background:rgba(0,0,0,.4);border:2px solid var(--gold);display:inline-block;align-self:center;min-width:220px}.num i{font-size:.6em}.num b{font-weight:400}.num.ok{color:#1b1206;background:linear-gradient(#ffe9ae,#d8a43c);animation:numok .5s}@keyframes numok{40%{transform:scale(1.25)}}#gage,#win{--pw:min(170px,25vh)!important}
 .four #seats{gap:6px}.tel.four:not(.many) .seat{padding-left:12.6vh}.tel.four:not(.many) .seat .av{width:10.8vh;height:10.8vh;left:.9vh}.tel.four .seat .hand{gap:4px;padding:2px 0}.tel.four .seat .hand:not(:only-of-type),.tel.four .seat .hand+.hand{--cw:4.4vh}
 .tel.four .hand+.hand .meta,.tel.four .hand:not(:only-of-type) .meta{font-size:11px}.tel .res{white-space:nowrap}
+body.nine #seats,body.tel.nine #rplayers{grid-template-columns:repeat(5,minmax(0,1fr))}body.tel.nine .seat .av,body.tel.nine .rp .av{width:5.2vh;height:5.2vh}body.nine .who{gap:5px}body.tel.nine .rp .pc{display:none}body.tel.nine .nm .st{font-size:max(9.5px,1.8vh);min-width:0;overflow:hidden;text-overflow:ellipsis}body.nine .seat .nm{grid-template-columns:auto auto minmax(0,1fr)}body.nine .seat .nm b{max-width:17vh}body.tel.nine .seat .meta{gap:1px 3px}
+.tel.many .rpl{padding:1px 5px 1px 2px}.tel.many .rpl .av{width:5.4vh;height:5.4vh}.tel.many .rpl button{height:4.6vh}.tel.many #room .rbox{gap:.7vh;padding-top:1vh;padding-bottom:1vh}
 .tel .say.long{font-size:max(13px,2.45vh)!important}
 .tel #rlist{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}.tel #rlist p{grid-column:1/-1;margin:0}.tel .rpl{min-width:0;gap:7px}.tel .rpl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tel .rpl small{display:none}.tel .rpl .av{width:6.6vh;height:6.6vh}.tel .rpl button{min-height:0;height:5.6vh;font-size:12px;padding:0 9px}
 .tel.many #stage{height:41vh!important}.many #seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tel.many #dealer{margin-top:-15vh}.tel.many #dhand{--cw:9.6vh}.tel.many .seat{min-height:16.6vh;padding:.5vh 6px;gap:.2vh}.tel.many .seat .av{width:6.6vh;height:6.6vh}.tel.many .who b{font-size:max(13px,2.5vh)}.tel.many .nm span{font-size:max(11px,2.1vh)}.tel.many .seat .hand{--cw:4.8vh;gap:5px;padding:0 2px}.tel.many .seat .meta{font-size:max(11px,2vh);flex-flow:row wrap;gap:1px 5px}.tel.many .spot{width:auto;height:auto;min-height:0;border:0;box-shadow:none;background:none;flex-direction:row}
@@ -267,7 +269,7 @@ nav{flex-wrap:nowrap;gap:6px}nav button,nav select{min-height:0;height:max(30px,
 </div>
 <footer id="rbar" hidden></footer>
 <div id="setup" class="modal" hidden><form id="sf"><h2>La table</h2><p>Choisissez le jeu</p><div class="game"><button type="button" data-a="game" data-v="bj" class="on">♠ Blackjack</button><button type="button" data-a="game" data-v="rl">◎ Roulette</button></div><p>Nombre de joueurs</p>
-<div class="seg" id="seg"><button type="button" data-a="n" data-v="1">1</button><button type="button" data-a="n" data-v="2">2</button><button type="button" data-a="n" data-v="3">3</button><button type="button" data-a="n" data-v="4">4</button><button type="button" data-a="n" data-v="5">5</button><button type="button" data-a="n" data-v="6">6</button><button type="button" data-a="n" data-v="7">7</button><button type="button" data-a="n" data-v="8">8</button></div>
+<div class="seg" id="seg"><button type="button" data-a="n" data-v="1">1</button><button type="button" data-a="n" data-v="2">2</button><button type="button" data-a="n" data-v="3">3</button><button type="button" data-a="n" data-v="4">4</button><button type="button" data-a="n" data-v="5">5</button><button type="button" data-a="n" data-v="6">6</button><button type="button" data-a="n" data-v="7">7</button><button type="button" data-a="n" data-v="8">8</button><button type="button" data-a="n" data-v="9">9</button></div>
 <div id="names"></div>
 <label id="cavel">Points de départ par joueur <select id="cave"><option>10</option><option>20</option><option>30</option><option selected>50</option></select></label>
 <button class="main" type="button" data-a="party">Mode soirée : chacun joue sur son téléphone</button><p class="hintp">Chacun choisit son prénom et son look (lunettes, casquette, bonnet…) sur son téléphone.</p><button class="ghost" type="submit" id="lgo">Jouer sans téléphone, sur cet écran</button><button class="ghost" type="button" id="resume" data-a="resume" hidden>Reprendre la partie en cours</button></form></div>
@@ -369,7 +371,7 @@ function barH(){
   return`<p><b>${esc(p.name)}</b>${p.hands.length>1?' · main '+(S.turn.h+1):''}</p><button class="main" data-a="hit">Carte</button><button class="main" data-a="stand">Je reste</button><button data-a="dbl" ${canD?'':'disabled'}>Doubler</button><button data-a="split" ${canS?'':'disabled'}>Séparer</button>`}
  if(S.ph==='end')return`<button class="main" data-a="new">Nouvelle donne</button>`;
  return`<p style="color:#8f8778">Le croupier joue…</p>`}
-function telMode(){const c=document.body.classList,o=S.pl.length>0&&S.pl.every(p=>p.id);if(o&&!c.contains('tel'))scrollTo(0,0);c.toggle('tel',o);c.toggle('many',S.pl.length>4);c.toggle('four',S.pl.length>=3&&S.pl.length<=4)}
+function telMode(){const c=document.body.classList,o=S.pl.length>0&&S.pl.every(p=>p.id);if(o&&!c.contains('tel'))scrollTo(0,0);c.toggle('tel',o);c.toggle('many',S.pl.length>4);c.toggle('nine',S.pl.length>8);c.toggle('four',S.pl.length>=3&&S.pl.length<=4)}
 function render(){telMode();
  $('#dhand').innerHTML=S.d.map(cardH).join('');$('#dval').textContent=totalTxt(S.d);$('#shoeN').textContent=shoe.length;
  const se=$('#seats');se.style.setProperty('--n',Math.min(4,S.pl.length));se.innerHTML=S.pl.map(seatH).join('');$('#bar').innerHTML=barH();
@@ -430,11 +432,11 @@ function settle(){const d=score(S.d,true).t,dbj=S.d.length===2&&d===21;
 function newRound(){for(const p of S.pl){p.hands=[];p.ins=0;p.insNet=null;p.ready=false}S.d=[];S.turn=null;S.ph='bet';
  hush();say(S.reshuffle?'La carte de coupe est sortie, nouveau sabot au prochain coup. Faites vos jeux !':'Faites vos jeux, mesdames et messieurs.');render()}
 
-const LOOK=[['h',0,0,'0000'],['f',2,0,'0000'],['h',1,1,'1000'],['f',3,2,'2000'],['h',4,0,'0101'],['f',0,1,'0500'],['h',5,0,'0210'],['f',2,0,'3000']],look=k=>({g:$('#g'+k).value,hair:LOOK[k][1],skin:LOOK[k][2],acc:LOOK[k][3]});
+const LOOK=[['h',0,0,'0000'],['f',2,0,'0000'],['h',1,1,'1000'],['f',3,2,'2000'],['h',4,0,'0101'],['f',0,1,'0500'],['h',5,0,'0210'],['f',2,0,'3000'],['h',3,1,'0302']],look=k=>({g:$('#g'+k).value,hair:LOOK[k][1],skin:LOOK[k][2],acc:LOOK[k][3]});
 $('#names').innerHTML=LOOK.map((l,k)=>`<div class="prow" id="r${k}"><span class="av pv" id="pv${k}"></span><input id="n${k}" maxlength="14" aria-label="Prénom joueur ${k+1}"><select id="g${k}" aria-label="Homme ou femme"><option value="h">Homme</option><option value="f">Femme</option></select></div>`).join('');
-function setN(n){N=n;[...$('#seg').children].forEach((b,k)=>b.classList.toggle('sel',k===n-1));for(let k=0;k<8;k++)$('#r'+k).hidden=k>=n}
+function setN(n){N=n;[...$('#seg').children].forEach((b,k)=>b.classList.toggle('sel',k===n-1));for(let k=0;k<9;k++)$('#r'+k).hidden=k>=n}
 function local(o){$('#setup').classList.toggle('local',o);$('#lgo').className=o?'main':'ghost';$('#lgo').textContent=o?'Commencer la partie':'Jouer sans téléphone, sur cet écran'}
-function openSetup(){const sv=load();local(false);for(let k=0;k<8;k++){$('#n'+k).value='Joueur '+(k+1);$('#g'+k).value=LOOK[k][0];prev(k)}
+function openSetup(){const sv=load();local(false);for(let k=0;k<9;k++){$('#n'+k).value='Joueur '+(k+1);$('#g'+k).value=LOOK[k][0];prev(k)}
  setN(S.pl.length||sv?.pl?.length||4);$('#resume').hidden=!(sv&&sv.pl&&sv.pl.length)||S.pl.length>0;$('#setup').hidden=false;scrollTo(0,0)}
 function startGame(keep){const sv=load();
  if(keep&&sv){S.pl=sv.pl.map(p=>({id:p.id||'',guest:p.guest||'',online:false,name:p.name,bank:p.bank,bet:0,hands:[],g:p.g||'h',hair:p.hair|0,skin:p.skin|0,acc:p.acc||''}));S.start=Math.min(sv.start||50,50)}
@@ -580,7 +582,7 @@ $('#names').addEventListener('change',e=>{const m=e.target.id.match(/^g(\d)$/);i
 // ================= ROULETTE =================
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const WH=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const STEP=Math.PI*2/37,PCOL=['#c8102e','#1f5fbf','#178a43','#8a3fb0','#e08a1e','#17a2a8','#d8649a','#8f8f95'];
+const STEP=Math.PI*2/37,PCOL=['#c8102e','#1f5fbf','#178a43','#8a3fb0','#e08a1e','#17a2a8','#d8649a','#8f8f95','#a8c437'];
 const RL={bets:[],sel:0,chip:1,spin:false,hist:[],last:[],res:null,net:null};
 let VIEW='bj',W=null;
 function payout(key,n){if(key[0]==='n')return +key.slice(1)===n?36:0;
@@ -659,7 +661,7 @@ async function initRoulette(){if(W||!window.THREE)return;W={};try{await document
  add(lath([[.935,.09],[.952,.1],[.96,.125],[.962,.165],[.972,.18],[1,.188],[1.05,.182],[1.09,.15],[1.115,.08],[1.12,-.2]]),MP('#ffffff',.34,0,{map:woodD,side:T.DoubleSide,envMapIntensity:.6}));
  add(new T.TorusGeometry(.972,.006,10,220),brass,null,[0,.181,0]).rotation.x=Math.PI/2;
  add(new T.TorusGeometry(1.12,.012,10,220),brass,null,[0,-.19,0]).rotation.x=Math.PI/2;
- for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,r=.83,d=add(new T.OctahedronGeometry(.032,0),chrome,null,[r*Math.cos(a),.068,r*Math.sin(a)]);d.scale.set(k%2?1.35:.5,.4,k%2?.5:1.35);d.rotation.set(0,-a,.3)}
+ for(let k=0;k<9;k++){const a=k*Math.PI/4+Math.PI/8,r=.83,d=add(new T.OctahedronGeometry(.032,0),chrome,null,[r*Math.cos(a),.068,r*Math.sin(a)]);d.scale.set(k%2?1.35:.5,.4,k%2?.5:1.35);d.rotation.set(0,-a,.3)}
  const rot=new T.Group();sc.add(rot);
  const strip=tex(4096,128,(x,w,h)=>{const cw=w/37;x.fillStyle='#111';x.fillRect(0,0,w,h);
   for(let i=0;i<37;i++){const n=WH[i];let u=((Math.PI/2-i*STEP)/(Math.PI*2))%1;if(u<0)u+=1;const cx=u*w;
@@ -781,7 +783,7 @@ function onJoin(m){if(!m||typeof m.id!=='string'||!m.id)return;const id=m.id.sli
   for(const k of[gn,from])if(k){const st=BK.st.seat&&BK.st.seat[k];if(st&&st!==BK.tid)return deny(k+' est déjà assis à l\'autre table : quittez-la d\'abord.')}}
  const prof={name:gn||(p&&p.guest)||name,g:m.g==='f'?'f':'h',hair:clampI(m.hair,0,5),skin:clampI(m.skin,0,3),acc:accOf(m.acc).join('')};
  if(p)Object.assign(p,prof,{online:true});
- else{if(S.pl.length>=8)return pushState();const known=gn&&(BK.st.g[gn]||(from&&BK.st.g[from]));if(known&&!from)BK.sent[gn]=known.pts;p=Object.assign({id,guest:gn,from,bank:gn?(known?known.pts:BK.st.start):S.start,bet:0,hands:[],online:true,ready:false},prof);S.pl.push(p);
+ else{if(S.pl.length>=9)return pushState();const known=gn&&(BK.st.g[gn]||(from&&BK.st.g[from]));if(known&&!from)BK.sent[gn]=known.pts;p=Object.assign({id,guest:gn,from,bank:gn?(known?known.pts:BK.st.start):S.start,bet:0,hands:[],online:true,ready:false},prof);S.pl.push(p);
   const k=S.pl.filter(q=>q.id).length;
   if(!NET.started&&NET.need>1&&k<NET.need)say(`${prof.name} s'installe à la table. ${k} joueur${k>1?'s':''} sur ${NET.need}, on attend les autres.`);
   else if(!NET.started&&k>=NET.need){$('#room').hidden=true;say(`Bienvenue ${prof.name} ! Tout le monde est installé. Faites vos jeux, mesdames et messieurs : je lance la partie dès que chacun est prêt.`)}
