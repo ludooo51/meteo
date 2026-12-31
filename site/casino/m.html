@@ -159,6 +159,7 @@ function connect(){if(!window.supabase){wait('Pas de connexion internet.');retur
  leave();sb=sb||supabase.createClient(SB_URL,SB_KEY);
  ch=sb.channel('casino-'+code,{config:{broadcast:{self:false},presence:{key:me.id}}});
  ch.on('broadcast',{event:'state'},({payload})=>{ST=payload;last=Date.now();view()})
+  .on('broadcast',{event:'persor'},({payload})=>{if(payload&&payload.id===me.id&&pwEnd)pwEnd(payload.ok)})
   .on('broadcast',{event:'deny'},({payload})=>{if(payload&&payload.id===me.id){want=false;profile(payload.why)}})
   .subscribe(async s=>{if(s==='SUBSCRIBED'){try{await ch.track({id:me.id})}catch(e){}hello()}});
  const t0=Date.now();
@@ -224,7 +225,13 @@ function potH(k){const g=k==='gage',a=g?'#e86ad0':'#f3cf77',b=g?'#7d1f6d':'#a873
  <g class="up"><rect x="82" y="14" width="76" height="66" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M82 47H158" stroke="rgba(0,0,0,.12)" stroke-width="2"/><text x="120" y="62" text-anchor="middle" font-size="40">${g?'🎭':'🎁'}</text></g></svg></span>`}
 function gageV(p){return`<div class="felt gagec">${potH('gage')}<div class="lbl">Plus de jetons !</div><p class="gt">${esc(p.name)}, va tirer un papier dans le pot à gages !</p><p class="center">Fais ton gage devant tout le monde, puis touche « Gage réussi » : <b>+${fmt(ST.start)} points</b>.</p>
  <button class="main ready" data-a="gok">Gage réussi ✓</button></div>`}
-function leaveB(p){return`<p class="center"><button class="ghost small" data-a="leave">Quitter la table</button></p>`}
+function leaveB(p){return`<p class="center"><button class="ghost small" data-a="leave">Quitter la table</button>${ST&&ST.pk?'<br><button class="ghost small" id="pwb" type="button" onclick="pwAsk()" style="margin-top:10px">Mot de passe du croupier (organisateur)</button>':''}</p>`}
+let pwEnd=null;
+function pwAsk(){const d=document.createElement('div');d.className='prize';d.innerHTML='<div style="width:min(340px,86vw)"><p>Mot de passe du croupier</p><input id="pwi" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><p class="hint" id="pwm">Il dira les prénoms et les blagues personnelles.</p><button class="main" data-k="1">Envoyer à la télé</button><br><button class="ghost small" style="margin-top:12px">Fermer</button></div>';document.body.appendChild(d);const msg=t=>d.querySelector('#pwm').textContent=t;
+ pwEnd=ok=>{msg(ok?'C’est bon, le croupier connaît tout le monde !':'Mot de passe incorrect.');if(ok)setTimeout(()=>d.remove(),1800)};
+ d.onclick=async e=>{if(e.target.tagName!=='BUTTON')return;if(!e.target.dataset.k)return d.remove();const v=d.querySelector('#pwi').value.trim();if(!v||!ST||!ST.pk)return;msg('Envoi…');
+  try{const b=u=>btoa(String.fromCharCode(...new Uint8Array(u))),E={name:'ECDH',namedCurve:'P-256'},kp=await crypto.subtle.generateKey(E,false,['deriveKey']),pk=await crypto.subtle.importKey('raw',Uint8Array.from(atob(ST.pk),c=>c.charCodeAt(0)),E,false,[]),k=await crypto.subtle.deriveKey({name:'ECDH',public:pk},kp.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+   send('perso',{id:me.id,k:b(await crypto.subtle.exportKey('raw',kp.publicKey)),iv:b(iv),ct:b(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(v)))})}catch(x){msg('Envoi impossible depuis ce téléphone.')}}}
 function click(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='chip'){chip=+b.dataset.v;view();return}
  if(a==='rbet'){act('rbet',{k:b.dataset.k,v:chip});return}
