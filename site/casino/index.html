@@ -439,7 +439,7 @@ function local(o){$('#setup').classList.toggle('local',o);$('#lgo').className=o?
 function openSetup(){const sv=load();local(false);for(let k=0;k<9;k++){$('#n'+k).value='Joueur '+(k+1);$('#g'+k).value=LOOK[k][0];prev(k)}
  setN(S.pl.length||sv?.pl?.length||4);$('#resume').hidden=!(sv&&sv.pl&&sv.pl.length)||S.pl.length>0;$('#setup').hidden=false;scrollTo(0,0)}
 function startGame(keep){const sv=load();
- if(keep&&sv){S.pl=sv.pl.map(p=>({id:p.id||'',guest:p.guest||'',online:false,name:p.name,bank:p.bank,bet:0,hands:[],g:p.g||'h',hair:p.hair|0,skin:p.skin|0,acc:p.acc||''}));S.start=Math.min(sv.start||50,50)}
+ if(keep&&sv){S.pl=sv.pl.map(p=>({id:p.id||'',guest:p.guest||'',online:false,name:p.name,bank:SO&&SO.bank&&p.guest&&SO.g[p.guest]?SO.g[p.guest].pts:p.bank,bet:0,hands:[],g:p.g||'h',hair:p.hair|0,skin:p.skin|0,acc:p.acc||''}));S.start=Math.min(sv.start||50,50)}
  else{S.start=+$('#cave').value;S.pl=[];for(let k=0;k<N;k++){const old=S.pl[k];S.pl.push({name:$('#n'+k).value.trim()||'Joueur '+(k+1),bank:S.start,bet:0,hands:[],...look(k)})}}
  S.last=[];RL.bets=[];RL.last=[];RL.sel=0;rlClearRes();newShoe();$('#setup').hidden=true;save();newRound();rlRender()}
 
