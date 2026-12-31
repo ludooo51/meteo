@@ -107,7 +107,7 @@ REFT = "Mesdames et messieurs, bonsoir et bienvenue à ma table ! Installez-vous
 CACHE = os.environ.get("CASINO_CACHE", tempfile.gettempdir() + "/casino-voix2"); os.makedirs(CACHE, exist_ok=True)
 path = lambda t: f"{CACHE}/{hashlib.md5(t.encode()).hexdigest()}"
 def spoken(t):
-    t = t.replace("7 joueurs sur 8, on attend les autres", "Plus qu'un seul joueur à attendre")  # « sept » mal prononcé
+    t = t.replace("7 joueurs sur 8, on attend les autres", "Plus qu'un seul joueur à attendre").replace("7 joueurs sur 9, on attend les autres", "Plus que deux joueurs à attendre")  # « sept » mal prononcé
     t = re.sub(r"\d+", lambda m: num2words(int(m[0]), lang="fr"), t).replace("Blackjack", "Black Jack").replace("…", "...").strip()
     t = re.sub(r"[«»()]", "", t); t = t[0].upper() + t[1:]
     return t if t[-1] in ".!?" else t.rstrip(",: ") + "."
