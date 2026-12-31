@@ -314,10 +314,15 @@ async function vxPerso(){if(!PERSO||VX.perso||!window.crypto||!crypto.subtle)ret
 function vsegs(t){t=t.replace(/ avec [\d\s,]+ points?(?=\.)/,'');for(const p of S.pl){const w=who(p),n=w&&VX.perso?w.n:'champion';if(p.name&&n!==p.name)t=t.split(p.name).join(n)}
  const o=[];for(const s of vsplit(t)){const k=vkey(s);if(!k)continue;if(VX.ix.has(k))o.push(k);else for(const c of s.split(',')){const q=vkey(c);if(q&&VX.ix.has(q))o.push(q)}}return o}
 function hush(){try{speechSynthesis.cancel()}catch(e){}VX.q=[];if(VX.src){try{VX.src.stop()}catch(e){}VX.src=null}}
-function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!VX.an){VX.an=ac.createAnalyser();VX.an.fftSize=512;VX.buf=new Uint8Array(512);VX.an.connect(ac.destination)}return ac}
+// Sortie unique : grande réserve de son (la télé est lente), limiteur contre la saturation, signal inaudible permanent pour que la prise HDMI ne se rendorme pas (grésillement au réveil).
+function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;try{ac=new C({latencyHint:'playback'})}catch(e){ac=new C()}
+  const l=ac.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=6;l.ratio.value=12;l.attack.value=.003;l.release.value=.2;const m=ac.createGain();m.gain.value=1;l.connect(m);m.connect(ac.destination);VX.out=l;
+  VX.an=ac.createAnalyser();VX.an.fftSize=512;VX.buf=new Uint8Array(512);const v=ac.createGain();v.gain.value=.85;VX.an.connect(v);v.connect(l);
+  const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=30;q.gain.value=.0004;o.connect(q);q.connect(l);o.start()}
+ if(ac.state==='suspended')ac.resume();return ac}
 const useClips=()=>VX.on&&!voices().length;
 function vxNext(){if(VX.src||!VX.q.length)return;const it=VX.q[0],k=it.shift();if(!it.length)VX.q.shift();if(!k)return vxNext();const a=audio(),tok=VX.src={stop(){}};
- a.decodeAudioData(VX.ix.get(k).slice().buffer,b=>{if(VX.src!==tok)return;const s=a.createBufferSource();s.buffer=b;s.connect(VX.an);VX.src=s;D3.talk=performance.now()+b.duration*1000;s.onended=()=>{if(VX.src===s){VX.src=null;vxNext()}};s.start()},()=>{if(VX.src===tok){VX.src=null;vxNext()}})}
+ a.decodeAudioData(VX.ix.get(k).slice().buffer,b=>{if(VX.src!==tok)return;const s=a.createBufferSource(),g=a.createGain(),t0=a.currentTime+.08;s.buffer=b;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+.02);s.connect(g);g.connect(VX.an);VX.src=s;D3.talk=performance.now()+b.duration*1000;s.onended=()=>{if(VX.src===s){VX.src=null;vxNext()}};s.start(t0)},()=>{if(VX.src===tok){VX.src=null;vxNext()}})}
 function voxLevel(){if(!VX.src||!VX.an)return null;VX.an.getByteTimeDomainData(VX.buf);let m=0;for(const v of VX.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/70)}
 function speak(t){if(!S.voice)return;if(useClips()){const o=vsegs(t);if(o.length){while(VX.q.length>1)VX.q.splice(1,1);VX.q.push(o);vxNext()}return}
  try{const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='fr-FR';u.rate=VOX&&/natural|online|neural/i.test(VOX.name)?1.02:.95;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
@@ -328,8 +333,8 @@ const FX={};
 async function fxLoad(){try{const r=await fetch('sfx.bin');if(!r.ok)return;const u=new Uint8Array(await r.arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),a=audio();
  for(const[k,o,l]of JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))))a.decodeAudioData(u.slice(4+n+o,4+n+o+l).buffer,b=>(FX[k]=FX[k]||[]).push(b),()=>{})}catch(e){}}
 function fx(k,at,v){const L=FX[k];if(!L||!S.snd)return;try{const a=audio(),s=a.createBufferSource(),g=a.createGain();let i=Math.random()*L.length|0;if(L.length>1&&i===L.last)i=(i+1)%L.length;L.last=i;
- s.buffer=L[i];s.playbackRate.value=.94+Math.random()*.1;g.gain.value=v*(.85+Math.random()*.3);s.connect(g);g.connect(a.destination);s.start(a.currentTime+at)}catch(e){}}
-function snd(type){if(type==='chip')return fx('chip',0,.6);if(type==='shuffle')return fx('shuffle',.2,.9);if(type==='win')return;gest();if(type==='flip')return fx('place',.12,.75);fx('slide',.3,.8);fx('place',.95,.5)}
+ s.buffer=L[i];s.playbackRate.value=.94+Math.random()*.1;g.gain.value=v*(VX.src?.5:1)*(.85+Math.random()*.3);s.connect(g);g.connect(VX.out);s.start(a.currentTime+at)}catch(e){}}
+function snd(type){if(type==='chip')return fx('chip',0,.6);if(type==='shuffle')return fx('shuffle',.2,.45);if(type==='win')return;gest();if(type==='flip')return fx('place',.12,.75);fx('slide',.3,.8);fx('place',.95,.5)}
 
 function cardH(c){const cl=(c.seen?'':' new')+(c.flip?' flip':'');if(!c.up)return`<div class="card back${cl}"></div>`;
  const red=c.s==='♥'||c.s==='♦',face='JQK'.includes(c.r);
@@ -509,7 +514,8 @@ function init3d(){if(!window.THREE)return;try{
  // animation
  const ro=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(1.62,1.62*1.7/cam.aspect);cam.position.set(0,1.86,d);cam.lookAt(0,1.64,0);cam.updateProjectionMatrix()});ro.observe(wrap);
  const t0=performance.now();
- function loop(){requestAnimationFrame(loop);if(document.hidden||VIEW!=='bj')return;const now=performance.now(),t=(now-t0)/1000;
+ let lf=0;const TV=document.body.classList; // télé : 30 images/s, on laisse du processeur au son
+ function loop(){requestAnimationFrame(loop);if(document.hidden||VIEW!=='bj')return;const now=performance.now();if(TV.contains('tel')&&now-lf<30)return;lf=now;const t=(now-t0)/1000;
   let ty=Math.sin(t*.35)*.3,tx=.06;if(S.turn&&S.pl.length){ty=((S.turn.p+.5)/S.pl.length-.5)*1;tx=.12}else if(S.ph==='dealer'||S.ph==='peek'||S.ph==='deal'){ty=0;tx=.24}
   if(DL.ok){const tk=now<D3.talk,A=DL.A,B=DL.B,br=Math.sin(t*1.5);DL.yaw+=(ty-DL.yaw)*.05;DL.pitch+=(tx-DL.pitch)*.05;
    for(const R of[B,A]){rotW(R,'Spine2',br*.006+.02,DL.yaw*.1,Math.sin(t*.6)*.008)}
@@ -606,12 +612,12 @@ async function rlSpin(){if(RL.spin)return;S.pl.forEach(p=>p.ready=false);if(RL.r
  const rp=document.querySelectorAll('.rp');RL.net.forEach((v,i)=>{if(v>0)confetti(rp[i],v>=30?50:24)});
  setTimeout(()=>{if(!RL.spin&&VIEW==='rl')say('Faites vos jeux, mesdames et messieurs.')},5000)}
 let roll=null;
-function rollStart(){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
- const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();roll={s,f,g}}catch(e){}}
+function rollStart(){if(!S.snd)return;try{audio();const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(VX.out);s.start();roll={s,f,g}}catch(e){}}
 function rollSet(v){if(roll)try{roll.g.gain.setTargetAtTime(Math.min(.28,v*.02),ac.currentTime,.06);roll.f.frequency.setTargetAtTime(180+v*55,ac.currentTime,.06)}catch(e){}}
 function rollStop(){if(roll){try{roll.g.gain.setTargetAtTime(0,ac.currentTime,.08);roll.s.stop(ac.currentTime+.6)}catch(e){}roll=null}}
-function clack(v){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.03|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,7);
- const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2400+Math.random()*1800;f.Q.value=2.5;const g=ac.createGain();g.gain.value=Math.min(1,v*2.2);s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+function clack(v){if(!S.snd)return;try{audio();const n=ac.sampleRate*.03|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,7);
+ const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2400+Math.random()*1800;f.Q.value=2.5;const g=ac.createGain();g.gain.value=Math.min(1,v*2.2);s.connect(f).connect(g).connect(VX.out);s.start()}catch(e){}}
 async function initRoulette(){if(W||!window.THREE)return;W={};try{await document.fonts.load('800 64px Outfit')}catch(e){}
  try{const T=THREE,wrap=$('#rstage'),cv=document.createElement('canvas');wrap.prepend(cv);
  const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.82;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
